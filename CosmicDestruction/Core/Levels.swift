@@ -16,7 +16,7 @@ enum Levels {
 
     // MARK: Level 1 — Lunar Gateway
 
-    /// A small fort with an open gate. 171 pieces (160 targets), 5 shots, 60% to win.
+    /// A small fort with an open gate. 171 pieces (160 targets), 5 shots, 75% to win.
     private static let blocks1: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -198,7 +198,7 @@ enum Levels {
         difficulty: "Easy",
         gravity: -9.5,
         maxShots: 5,
-        victoryThreshold: 0.6,
+        victoryThreshold: 0.75,
         starShotThresholds: [2, 3, 5],
         structureOrigin: [0, 0, -3],
         blocks: blocks1,
@@ -208,7 +208,7 @@ enum Levels {
 
     // MARK: Level 2 — Twin Spires
 
-    /// Two spires rise from the walls. 189 pieces (178 targets), 5 shots, 65% to win.
+    /// Two spires rise from the walls. 189 pieces (178 targets), 5 shots, 78% to win.
     private static let blocks2: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -408,7 +408,7 @@ enum Levels {
         difficulty: "Easy",
         gravity: -9.5,
         maxShots: 5,
-        victoryThreshold: 0.65,
+        victoryThreshold: 0.78,
         starShotThresholds: [3, 4, 5],
         structureOrigin: [0, 0, -3],
         blocks: blocks2,
@@ -418,7 +418,7 @@ enum Levels {
 
     // MARK: Level 3 — Orbital Citadel
 
-    /// A stepped keep behind a gate. 194 pieces (183 targets), 6 shots, 70% to win.
+    /// A stepped keep behind a gate. 194 pieces (183 targets), 6 shots, 80% to win.
     private static let blocks3: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -623,7 +623,7 @@ enum Levels {
         difficulty: "Easy",
         gravity: -9.5,
         maxShots: 6,
-        victoryThreshold: 0.7,
+        victoryThreshold: 0.8,
         starShotThresholds: [3, 4, 6],
         structureOrigin: [0, 0, -3],
         blocks: blocks3,
@@ -633,7 +633,7 @@ enum Levels {
 
     // MARK: Level 4 — Neon Pylons
 
-    /// Crenellated walls, glowing towers. 235 pieces (224 targets), 6 shots, 70% to win.
+    /// Crenellated walls, glowing towers. 235 pieces (224 targets), 6 shots, 82% to win.
     private static let blocks4: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -879,7 +879,7 @@ enum Levels {
         difficulty: "Moderate",
         gravity: -9.5,
         maxShots: 6,
-        victoryThreshold: 0.7,
+        victoryThreshold: 0.82,
         starShotThresholds: [3, 4, 6],
         structureOrigin: [0, 0, -3],
         blocks: blocks4,
@@ -889,7 +889,7 @@ enum Levels {
 
     // MARK: Level 5 — Relay Array
 
-    /// Six towers relay the keep's power. 195 pieces (182 targets), 7 shots, 75% to win.
+    /// Six towers relay the keep's power. 195 pieces (182 targets), 7 shots, 85% to win.
     private static let blocks5: [BlockSpec] = [
         b(.heavy, [1.2, 0.104, -1.1722], [0.9, 0.2, 0.9], target: false, yaw: 0.8869),
         b(.brick, [1.0438, 0.358, -1.2996], [0.8, 0.3, 0.397], yaw: 0.8869),
@@ -1095,7 +1095,7 @@ enum Levels {
         difficulty: "Moderate",
         gravity: -9.5,
         maxShots: 7,
-        victoryThreshold: 0.75,
+        victoryThreshold: 0.85,
         starShotThresholds: [4, 5, 7],
         structureOrigin: [0, 0, -3],
         blocks: blocks5,
@@ -1105,7 +1105,7 @@ enum Levels {
 
     // MARK: Level 6 — Jade Steps
 
-    /// Armored towers around a stepped keep. 242 pieces (231 targets), 7 shots, 80% to win.
+    /// Armored towers around a stepped keep. 242 pieces (231 targets), 7 shots, 86% to win.
     private static let blocks6: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -1358,7 +1358,7 @@ enum Levels {
         difficulty: "Moderate",
         gravity: -9.5,
         maxShots: 7,
-        victoryThreshold: 0.8,
+        victoryThreshold: 0.86,
         starShotThresholds: [4, 5, 7],
         structureOrigin: [0, 0, -3],
         blocks: blocks6,
@@ -1368,7 +1368,7 @@ enum Levels {
 
     // MARK: Level 7 — Arc Causeway
 
-    /// High walls and a gatehouse. 232 pieces (221 targets), 7 shots, 80% to win.
+    /// High walls and a gatehouse. 232 pieces (221 targets), 7 shots, 87% to win.
     private static let blocks7: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -1611,7 +1611,7 @@ enum Levels {
         difficulty: "Hard",
         gravity: -9.5,
         maxShots: 7,
-        victoryThreshold: 0.8,
+        victoryThreshold: 0.87,
         starShotThresholds: [4, 5, 7],
         structureOrigin: [0, 0, -3],
         blocks: blocks7,
@@ -1621,7 +1621,7 @@ enum Levels {
 
     // MARK: Level 8 — Sentinel Wall
 
-    /// Arc your shots over the shield wall. 268 pieces (256 targets), 8 shots, 85% to win.
+    /// Arc your shots over the shield wall. 268 pieces (256 targets), 8 shots, 88% to win.
     private static let blocks8: [BlockSpec] = [
         b(.barrier, [0, 0.304, 2.75], [3.636, 0.6, 0.5], target: false, neon: .red),
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
@@ -1900,7 +1900,7 @@ enum Levels {
         difficulty: "Hard",
         gravity: -9.5,
         maxShots: 8,
-        victoryThreshold: 0.85,
+        victoryThreshold: 0.88,
         starShotThresholds: [5, 6, 8],
         structureOrigin: [0, 0, -3],
         blocks: blocks8,
@@ -1910,7 +1910,7 @@ enum Levels {
 
     // MARK: Level 9 — Cryo Spires
 
-    /// Tall spires, low gravity. 265 pieces (254 targets), 8 shots, 80% to win.
+    /// Tall spires, low gravity. 265 pieces (254 targets), 8 shots, 88% to win.
     private static let blocks9: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -2186,7 +2186,7 @@ enum Levels {
         difficulty: "Hard",
         gravity: -8.5,
         maxShots: 8,
-        victoryThreshold: 0.8,
+        victoryThreshold: 0.88,
         starShotThresholds: [5, 6, 8],
         structureOrigin: [0, 0, -3],
         blocks: blocks9,
@@ -2196,7 +2196,7 @@ enum Levels {
 
     // MARK: Level 10 — Reactor Ring
 
-    /// Every tower carries a reactor core. 275 pieces (264 targets), 8 shots, 85% to win.
+    /// Every tower carries a reactor core. 275 pieces (264 targets), 8 shots, 90% to win.
     private static let blocks10: [BlockSpec] = [
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
         b(.brick, [-0.2015, 0.358, -1.4425], [0.8, 0.3, 0.397], yaw: 1.5708),
@@ -2482,7 +2482,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 8,
-        victoryThreshold: 0.85,
+        victoryThreshold: 0.9,
         starShotThresholds: [5, 6, 8],
         structureOrigin: [0, 0, -3],
         blocks: blocks10,
@@ -2492,7 +2492,7 @@ enum Levels {
 
     // MARK: Level 11 — Twin Bastions
 
-    /// Two great towers guard the front. 242 pieces (229 targets), 10 shots, 85% to win.
+    /// Two great towers guard the front. 242 pieces (229 targets), 10 shots, 90% to win.
     private static let blocks11: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [2.1, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .red),
@@ -2745,7 +2745,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 10,
-        victoryThreshold: 0.85,
+        victoryThreshold: 0.9,
         starShotThresholds: [6, 8, 10],
         structureOrigin: [0, 0, -3],
         blocks: blocks11,
@@ -2755,7 +2755,7 @@ enum Levels {
 
     // MARK: Level 12 — Prism Keep
 
-    /// A towering keep. Bring it down. 297 pieces (285 targets), 10 shots, 85% to win.
+    /// A towering keep. Bring it down. 297 pieces (285 targets), 10 shots, 91% to win.
     private static let blocks12: [BlockSpec] = [
         b(.barrier, [0, 0.304, 2.75], [3.636, 0.6, 0.5], target: false, neon: .red),
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
@@ -3063,7 +3063,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 10,
-        victoryThreshold: 0.85,
+        victoryThreshold: 0.91,
         starShotThresholds: [6, 8, 10],
         structureOrigin: [0, 0, -3],
         blocks: blocks12,
@@ -3073,7 +3073,7 @@ enum Levels {
 
     // MARK: Level 13 — Crown of the Void
 
-    /// Every color. Leave nothing standing. 306 pieces (292 targets), 11 shots, 90% to win.
+    /// Every color. Leave nothing standing. 306 pieces (292 targets), 11 shots, 92% to win.
     private static let blocks13: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
@@ -3390,7 +3390,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9,
         maxShots: 11,
-        victoryThreshold: 0.9,
+        victoryThreshold: 0.92,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks13,
@@ -3400,7 +3400,7 @@ enum Levels {
 
     // MARK: Level 14 — Rust Towers
 
-    /// Strip the log towers layer by layer. 232 pieces (219 targets), 9 shots, 88% to win.
+    /// Strip the log towers layer by layer. 232 pieces (219 targets), 9 shots, 92% to win.
     private static let blocks14: [BlockSpec] = [
         b(.barrier, [-1.9, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [1.9, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .amber),
@@ -3643,7 +3643,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 9,
-        victoryThreshold: 0.88,
+        victoryThreshold: 0.92,
         starShotThresholds: [5, 7, 9],
         structureOrigin: [0, 0, -3],
         blocks: blocks14,
@@ -3653,7 +3653,7 @@ enum Levels {
 
     // MARK: Level 15 — Valles Span
 
-    /// Six log towers ring the canyon rim. 235 pieces (220 targets), 10 shots, 88% to win.
+    /// Six log towers ring the canyon rim. 235 pieces (220 targets), 10 shots, 93% to win.
     private static let blocks15: [BlockSpec] = [
         b(.barrier, [-1.9, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [1.9, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .red),
@@ -3899,7 +3899,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 10,
-        victoryThreshold: 0.88,
+        victoryThreshold: 0.93,
         starShotThresholds: [6, 8, 10],
         structureOrigin: [0, 0, -3],
         blocks: blocks15,
@@ -3909,7 +3909,7 @@ enum Levels {
 
     // MARK: Level 16 — Olympus Steps
 
-    /// A great stepped keep inside log towers. 264 pieces (252 targets), 10 shots, 88% to win.
+    /// A great stepped keep inside log towers. 264 pieces (252 targets), 10 shots, 93% to win.
     private static let blocks16: [BlockSpec] = [
         b(.barrier, [0, 0.304, 2.75], [1.818, 0.6, 0.5], target: false, neon: .amber),
         b(.heavy, [0, 0.104, -1.4425], [0.9, 0.2, 0.9], target: false, yaw: 1.5708),
@@ -4184,7 +4184,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 10,
-        victoryThreshold: 0.88,
+        victoryThreshold: 0.93,
         starShotThresholds: [6, 8, 10],
         structureOrigin: [0, 0, -3],
         blocks: blocks16,
@@ -4194,7 +4194,7 @@ enum Levels {
 
     // MARK: Level 17 — Red Citadel
 
-    /// Gates, towers and walls. Find a way in. 300 pieces (286 targets), 11 shots, 90% to win.
+    /// Gates, towers and walls. Find a way in. 300 pieces (286 targets), 11 shots, 94% to win.
     private static let blocks17: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [0, 0.304, 2.85], [1.212, 0.6, 0.5], target: false, neon: .amber),
@@ -4505,7 +4505,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 11,
-        victoryThreshold: 0.9,
+        victoryThreshold: 0.94,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks17,
@@ -4515,7 +4515,7 @@ enum Levels {
 
     // MARK: Level 18 — Phobos Array
 
-    /// Lob over the shields to reach the towers. 290 pieces (277 targets), 11 shots, 90% to win.
+    /// Lob over the shields to reach the towers. 290 pieces (277 targets), 11 shots, 94% to win.
     private static let blocks18: [BlockSpec] = [
         b(.barrier, [-1.6, 0.304, 2.8], [2.424, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [1.6, 0.304, 2.8], [2.424, 0.6, 0.5], target: false, neon: .amber),
@@ -4816,7 +4816,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 11,
-        victoryThreshold: 0.9,
+        victoryThreshold: 0.94,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks18,
@@ -4826,7 +4826,7 @@ enum Levels {
 
     // MARK: Level 19 — Dust Devil
 
-    /// A hexagon of log towers around the core. 251 pieces (236 targets), 11 shots, 90% to win.
+    /// A hexagon of log towers around the core. 251 pieces (236 targets), 11 shots, 94% to win.
     private static let blocks19: [BlockSpec] = [
         b(.barrier, [-1.3, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .amber),
         b(.barrier, [1.3, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .amber),
@@ -5088,7 +5088,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 11,
-        victoryThreshold: 0.9,
+        victoryThreshold: 0.94,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks19,
@@ -5098,7 +5098,7 @@ enum Levels {
 
     // MARK: Level 20 — Crown of Mars
 
-    /// Mars's last stand. Leave it all in the dust. 324 pieces (310 targets), 12 shots, 92% to win.
+    /// Mars's last stand. Leave it all in the dust. 324 pieces (310 targets), 12 shots, 95% to win.
     private static let blocks20: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [0, 0.304, 2.85], [1.212, 0.6, 0.5], target: false, neon: .amber),
@@ -5433,7 +5433,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 12,
-        victoryThreshold: 0.92,
+        victoryThreshold: 0.95,
         starShotThresholds: [8, 10, 12],
         structureOrigin: [0, 0, -3],
         blocks: blocks20,

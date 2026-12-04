@@ -28,10 +28,11 @@ struct ImpactPreset: Equatable, Identifiable {
     /// Exponent of the (1 - d/r) distance falloff (1 = linear).
     var falloffExponent: Float
 
-    static let moderate = ImpactPreset(id: .a, name: "Moderate", velocityChange: 6.5, radius: 2.0,
+    // Build 6: A and B radius 2.0 -> 1.5 m, so a hit blasts a hole in a brick castle instead of half of it.
+    static let moderate = ImpactPreset(id: .a, name: "Moderate", velocityChange: 6.5, radius: 1.5,
                                        forwardWeight: 0.7, radialWeight: 0.35, upwardWeight: 0.25,
                                        spin: 3, maxVelocityChange: 9, falloffExponent: 1.4)
-    static let powerful = ImpactPreset(id: .b, name: "Powerful", velocityChange: 10.5, radius: 2.0,
+    static let powerful = ImpactPreset(id: .b, name: "Powerful", velocityChange: 10.5, radius: 1.5,
                                        forwardWeight: 0.7, radialWeight: 0.3, upwardWeight: 0.35,
                                        spin: 5, maxVelocityChange: 14, falloffExponent: 1.2)
     static let spectacular = ImpactPreset(id: .c, name: "Spectacular", velocityChange: 15, radius: 3.2,
