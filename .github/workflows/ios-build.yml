@@ -61,6 +61,16 @@ jobs:
           cat "$DATA/Documents/smoke-results.txt" | tee screenshots/level1-results.txt || echo "(no results file)"
           xcrun simctl terminate "$UDID" com.cnmbuckstudios.cosmic-destruction || true
           sleep 2
+          # Stability (build 6): each fortress must stand on its own once the load
+          # stabilizer is released, with no shot fired.
+          for lv in 1 9 13 17 20; do
+            xcrun simctl launch "$UDID" com.cnmbuckstudios.cosmic-destruction -SmokeTestLevel $lv -SmokeTestIdle
+            sleep 13
+            xcrun simctl io "$UDID" screenshot "screenshots/3-idle-level$lv.png" >/dev/null 2>&1 || true
+            cat "$DATA/Documents/idle-results.txt" | tee -a screenshots/idle-results.txt || echo "(no idle result for level $lv)"
+            xcrun simctl terminate "$UDID" com.cnmbuckstudios.cosmic-destruction || true
+            sleep 2
+          done
           xcrun simctl launch "$UDID" com.cnmbuckstudios.cosmic-destruction -SmokeTestLevel 20 -SmokeTestAutoFire
           sleep 4;  xcrun simctl io "$UDID" screenshot screenshots/5-level20-loaded.png
           sleep 6;  xcrun simctl io "$UDID" screenshot screenshots/6-level20-after-shot.png

@@ -327,6 +327,13 @@ final class GameSession: ObservableObject, AimInputDelegate {
         fire()
     }
 
+    /// Smoke-test hook: releases the load stabilizer without firing, to check
+    /// that a structure stands on its own under normal damping.
+    func debugReleaseStabilizers() {
+        structure.setStabilized(false, tuning: tuning)
+        stabilizersReleased = true
+    }
+
     /// Smoke-test hook: true when a shot can be fired now.
     var debugCanFire: Bool { canAim }
 
