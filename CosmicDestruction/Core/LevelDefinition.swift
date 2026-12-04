@@ -18,6 +18,8 @@ enum BlockKind: String, CaseIterable {
     case reinforced
     /// Fixed shield wall (build 4). Never moves or counts; shots must arc over it.
     case barrier
+    /// Small dense masonry brick (build 6). Fortresses are built from hundreds of them.
+    case brick
 
     var isHeavy: Bool { self == .heavy }
     /// Barriers are static bodies: they block shots but are not destructible.
@@ -35,6 +37,7 @@ enum BlockKind: String, CaseIterable {
         case .energy: return 1.2
         case .reinforced: return 5
         case .barrier: return 1
+        case .brick: return 6
         }
     }
 }

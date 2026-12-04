@@ -173,6 +173,13 @@ final class MaterialLibrary {
                 edge: UIColor(red: 0.5, green: 0.55, blue: 0.62, alpha: 1),
                 seam: UIColor(red: 0.16, green: 0.17, blue: 0.21, alpha: 1), seed: 1),
                 metalness: 0.6, roughness: 0.42)
+        case (.brick, true):
+            // Masonry brick (build 6): slightly warmer stone-gray, matte.
+            m = Self.pbr(diffuse: ProceduralTextures.blockPanel(
+                base: UIColor(red: 0.35, green: 0.35, blue: 0.39, alpha: 1),
+                edge: UIColor(red: 0.56, green: 0.55, blue: 0.6, alpha: 1),
+                seam: UIColor(red: 0.18, green: 0.17, blue: 0.21, alpha: 1), seed: 11),
+                metalness: 0.35, roughness: 0.6)
         case (.beam, true):
             m = Self.pbr(diffuse: ProceduralTextures.blockPanel(
                 base: UIColor(red: 0.24, green: 0.26, blue: 0.31, alpha: 1),
