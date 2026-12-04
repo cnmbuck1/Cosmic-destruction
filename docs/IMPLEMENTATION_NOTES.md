@@ -1,5 +1,14 @@
 # Implementation notes
 
+## Build 6 (one fortress per level)
+
+- Chris asked for each level to be one robust structure ("more pentagon, less leaning tower of Pisa"), with towers branching off like a castle. Every level is now built by `fortress()` in the web preview's `LEVELS` block: a regular polygon (pentagon; hexagon on level 19) with a flat face toward the cannon, a turret at each corner, running-bond curtain walls between them, a keep in the courtyard, an optional gate in the front wall, and optional bastions (extra towers on their own wall that branch off a corner).
+- Kit: `turret` (plinth, stacked blocks or a log crib on Mars 14-20, capped parapet with optional merlons, roof: wedge, core or spire), `curtain` (courses, optional merlons, optional gate with lintel and core), `keep` (2x2 layers, optional step for a ziggurat keep, parapet, energy core, optional crown). Pieces are rotated with `yaw`; nothing new is needed on iOS.
+- Robustness: the bottom course of every wall, tower and the keep is a `heavy` target block, so a direct hit strips the upper works and breaches a section but leaves the footing. Without this, one shot levelled the small forts (up to 95% on level 1).
+- Footprint: the island's physics floor narrows at the back (rel. z -2.0 only spans x -1..2), so corner radius R <= 2.1 with a 0.85 depth squash and center z 0.3. Bastions stay within |x| <= 3.3. Shield walls moved to z 2.75-2.85.
+- Pieces per level: 46 (L1) to 131 (L20), up from 24-69. Frame rate on a device with 130 bodies is not verified.
+- Checks (web preview, headless cannon.js): no overlapping pieces; every level stands still for 8 s with and without stabilizer damping (max drift under 4 cm); an un-aimed first shot hits every level. Scripted player (random standing target, ±3° error, 8 runs per level): average shots to win rise from 2.4 (L1) to 7.5 (L20); win rate 100% through L12, 75-100% on 13-20; the best single shot on L1 reaches 88%, the threshold.
+
 ## Build 5 (planets every 10 levels, FIRE button, 20 levels)
 
 - Worlds: levels 1–10 are on the Moon, 11–20 on Mars, and 21–80 will be Mercury, Venus, Jupiter, Saturn, Uranus and Neptune. A world is only the look: a painted equirectangular sky with its planet (Earth over the Moon, Phobos and Deimos over Mars, the Sun for Mercury, cloud decks for Venus, and the giants themselves), a ground tint, recolored glowing veins, and relit scenes. Physics stay per level. Data: `Core/WorldTheme.swift` and `WORLDS` in the web preview; sky painting: `Scene/SkyPainter.swift` and `spaceTexture(w)`.
