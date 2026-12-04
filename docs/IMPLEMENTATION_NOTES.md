@@ -1,13 +1,14 @@
 # Implementation notes
 
-## Build 6 (one fortress per level)
+## Build 6 (one brick fortress per level)
 
-- Chris asked for each level to be one robust structure ("more pentagon, less leaning tower of Pisa"), with towers branching off like a castle. Every level is now built by `fortress()` in the web preview's `LEVELS` block: a regular polygon (pentagon; hexagon on level 19) with a flat face toward the cannon, a turret at each corner, running-bond curtain walls between them, a keep in the courtyard, an optional gate in the front wall, and optional bastions (extra towers on their own wall that branch off a corner).
-- Kit: `turret` (plinth, stacked blocks or a log crib on Mars 14-20, capped parapet with optional merlons, roof: wedge, core or spire), `curtain` (courses, optional merlons, optional gate with lintel and core), `keep` (2x2 layers, optional step for a ziggurat keep, parapet, energy core, optional crown). Pieces are rotated with `yaw`; nothing new is needed on iOS.
-- Robustness: the bottom course of every wall, tower and the keep is a `heavy` target block, so a direct hit strips the upper works and breaches a section but leaves the footing. Without this, one shot levelled the small forts (up to 95% on level 1).
-- Footprint: the island's physics floor narrows at the back (rel. z -2.0 only spans x -1..2), so corner radius R <= 2.1 with a 0.85 depth squash and center z 0.3. Bastions stay within |x| <= 3.3. Shield walls moved to z 2.75-2.85.
-- Pieces per level: 46 (L1) to 131 (L20), up from 24-69. Frame rate on a device with 130 bodies is not verified.
-- Checks (web preview, headless cannon.js): no overlapping pieces; every level stands still for 8 s with and without stabilizer damping (max drift under 4 cm); an un-aimed first shot hits every level. Scripted player (random standing target, ±3° error, 8 runs per level): average shots to win rise from 2.4 (L1) to 7.5 (L20); win rate 100% through L12, 75-100% on 13-20; the best single shot on L1 reaches 88%, the threshold.
+- Chris asked for each level to be one robust structure ("more pentagon, less leaning tower of Pisa", castle towers welcome), then for taller walls and "hundreds of smaller blocks rather than 20 bigger blocks". Every level is now built by `fortress()` in the web preview's `LEVELS` block: a pentagon (hexagon on 5, 15 and 19) with a flat face toward the cannon, a brick tower at each corner, brick curtain walls between them, a brick keep in the courtyard and, on some levels, a gate in the front wall.
+- New block kind `brick` (density 6, matte stone-gray). Walls: running-bond courses of 0.46 x 0.25 x 0.4 m bricks with merlons on top. Towers: courses of two bricks that alternate direction (log cribs with a gap on Mars 14-20), a capped parapet and a roof (wedge, energy core or spire). Keep: a pinwheel of four bricks per course, mirrored every other course, optionally stepping in, with a parapet, core and crown. Walls, towers and the keep stand on heavy non-target foundations.
+- Size: 171 bricks and pieces on L1 up to 324 on L20 (previously 24-69). Heights: walls 1.0-1.75 m, towers 1.5-3 m, keep up to 5.6 m.
+- Footprint: the island's physics floor narrows at the back (rel. z -2.0 spans only x -1..2), so the polygon is R 2.05, 1.2x wider than deep and 0.85 deep, centered at z 0.3. Shield walls moved to z 2.75-2.85.
+- Impact presets A and B: radius 2.0 -> 1.5 m (web and iOS). With the old radius one hit took about half of a brick castle; now a hit blasts a hole and the rest stands.
+- Checks (web preview, headless cannon.js): no overlapping pieces; all levels stand still for 8 s with and without stabilizer damping; an un-aimed first shot hits. Scripted player (random standing target, ±3° error, 6 runs per level): average shots to win 2.8 on L1-L7, about 4 on L8-L12 and 3.6-6.3 on L13-L20, win rate 67-100% on the Master levels. CI's `-SmokeTestIdle` check releases the stabilizer with no shot on levels 1, 9, 13, 17 and 20: nothing falls on iOS (level 9 lost 2 pieces).
+- iOS is more destructive than the web preview: before the radius change a direct gate hit cleared 74% of L1 on iOS. Frame rate with 300+ bodies on a device is not verified; the CI simulator is CPU-rendered.
 
 ## Build 5 (planets every 10 levels, FIRE button, 20 levels)
 
