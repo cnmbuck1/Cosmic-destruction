@@ -4522,7 +4522,7 @@ enum Levels {
         gravity: -9.5,
         maxShots: 11,
         victoryThreshold: 0.93,
-        starShotThresholds: [7, 9, 11],
+        starShotThresholds: [6, 8, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks19,
         cameraPullBack: 0.8,
