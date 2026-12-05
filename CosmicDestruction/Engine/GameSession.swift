@@ -537,6 +537,7 @@ final class GameSession: ObservableObject, AimInputDelegate {
             let speed = simd_length(incoming)
             let direction = speed > 1 ? incoming / speed : orb.launchDirection
             let energy = (speed / max(tuning.launchSpeed, 1)).clamped(0.3, 1.2) * (orb.supplementalCount == 0 ? 1 : 0.5)
+                * level.impactScale
             orb.supplementalCount += 1
             orb.lastSupplementalTime = simTime
             supplementalThisShot += 1

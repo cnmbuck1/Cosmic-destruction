@@ -1,14 +1,39 @@
 # Implementation notes
 
-## Build 6 (one brick fortress per level)
+## Build 6 (one brick castle per level, each with its own personality)
 
-- Chris asked for each level to be one robust structure ("more pentagon, less leaning tower of Pisa", castle towers welcome), then for taller walls and "hundreds of smaller blocks rather than 20 bigger blocks". Every level is now built by `fortress()` in the web preview's `LEVELS` block: a pentagon (hexagon on 5, 15 and 19) with a flat face toward the cannon, a brick tower at each corner, brick curtain walls between them, a brick keep in the courtyard and, on some levels, a gate in the front wall.
-- New block kind `brick` (density 6, matte stone-gray). Walls: running-bond courses of 0.46 x 0.25 x 0.4 m bricks with merlons on top. Towers: courses of two bricks that alternate direction (log cribs with a gap on Mars 14-20), a capped parapet and a roof (wedge, energy core or spire). Keep: a pinwheel of four bricks per course, mirrored every other course, optionally stepping in, with a parapet, core and crown. Walls, towers and the keep stand on heavy non-target foundations.
-- Size: 171 bricks and pieces on L1 up to 324 on L20 (previously 24-69). Heights: walls 1.0-1.75 m, towers 1.5-3 m, keep up to 5.6 m.
-- Footprint: the island's physics floor narrows at the back (rel. z -2.0 spans only x -1..2), so the polygon is R 2.05, 1.2x wider than deep and 0.85 deep, centered at z 0.3. Shield walls moved to z 2.75-2.85.
-- Impact presets A and B: radius 2.0 -> 1.5 m (web and iOS). With the old radius one hit took about half of a brick castle; now a hit blasts a hole and the rest stands.
-- Checks (web preview, headless cannon.js): no overlapping pieces; all levels stand still for 8 s with and without stabilizer damping; an un-aimed first shot hits. Scripted player (random standing target, ±3° error, 6 runs per level): average shots to win 2.8 on L1-L7, about 4 on L8-L12 and 3.6-6.3 on L13-L20, win rate 67-100% on the Master levels. CI's `-SmokeTestIdle` check releases the stabilizer with no shot on levels 1, 9, 13, 17 and 20: nothing falls on iOS (level 9 lost 2 pieces).
-- iOS is more destructive than the web preview: before the radius change a direct gate hit cleared 74% of L1 on iOS. Frame rate with 300+ bodies on a device is not verified; the CI simulator is CPU-rendered.
+Chris's asks, in order: one robust structure per level ("more pentagon, less leaning tower of Pisa", castle towers welcome); then taller walls and "hundreds of smaller blocks rather than 20 bigger blocks"; then "they all play exactly the same: aim middle, move left and right". So every level is now one brick castle with its own shape and its own way to crack it.
+
+| # | Castle | Shape | How to crack it |
+| --- | --- | --- | --- |
+| 1 | Lunar Gateway | small pentagon fort with a gate | through the gate to the keep |
+| 2 | Twin Spires | two 4 m spires, low gatehouse wall | aim high; most bricks are in the spires |
+| 3 | Orbital Citadel | low octagon ring, tall two-tier citadel | lob over the ring |
+| 4 | Neon Pylons | square fort left, wall out to a tall pylon right | off-center targets |
+| 5 | Relay Array | high bridge with cores on two brick piers | knock out a pier |
+| 6 | Jade Steps | stepped pyramid of nested rings | peel the rings |
+| 7 | Arc Causeway | narrow and deep, keep at the far end | shoot down the line / lob |
+| 8 | Sentinel Wall | very tall front wall, keep hidden behind | arc over |
+| 9 | Cryo Spires | seven needles on an arc, low gravity | start the dominoes |
+| 10 | Reactor Ring | hexagon of core towers around a reactor donjon | |
+| 11 | Twin Bastions | kite/arrowhead pointing at the cannon | break the point, then the flanks |
+| 12 | Prism Keep | one colossal three-tier keep | hit it low and topple it |
+| 13 | Crown of the Void | outer pentagon plus inner ward with four spires | walls within walls |
+| 14 | Rust Towers | zigzag skyline of log towers | each tower stands alone |
+| 15 | Valles Span | log-pier bridge; shields guard the piers | hit the deck or lob |
+| 16 | Olympus Steps | big stepped mound | peel the rings |
+| 17 | Red Citadel | hexagon outer ring plus inner ward | breach outer, then inner |
+| 18 | Phobos Array | lopsided: low yard left, tall log cluster right | off-center, behind shields |
+| 19 | Dust Devil | six swept arms around a core | |
+| 20 | Crown of Mars | pentagon of log towers around a stepped citadel | everything |
+
+- Kit (web preview `LEVELS` block): `turret`, `curtain`, `ringCourse`, `donjon` (stacked tiers), `keep`, `terraces` (nested rings), `chain` (towers at arbitrary points joined by walls; `skip` anchors a wall to an existing tower), `bridge`, `fortress` (regular polygon).
+- Block kind `brick`, density 15 (a wall brick is about 0.75 kg). At density 6 the 14 kg orb plowed through and most castles fell in one or two shots.
+- Level toughness `impactScale` (web: `tough`) scales the high-energy impact per level; armored castles absorb part of each blast.
+- Impact presets A and B: radius 2.0 -> 1.5 m.
+- Footprint: the island's physics floor narrows at the back (rel. z -2.0 spans only x -1..2); castles stay within |x| <= 3, z -2..3.1. Shield walls at z 2.6-2.85.
+- 112 to 355 pieces per level. Frame rate with 300+ bodies on a device is not verified; the CI simulator is CPU-rendered.
+- Checks: no overlapping pieces; all levels stand still for 8 s with and without stabilizer damping (web) and with the stabilizer released and no shot (iOS CI `-SmokeTestIdle`); an un-aimed first shot hits every level. iOS (SceneKit) is more destructive than the web preview, so check CI smoke results too.
 
 ## Build 5 (planets every 10 levels, FIRE button, 20 levels)
 

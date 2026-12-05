@@ -63,7 +63,7 @@ jobs:
           sleep 2
           # Stability (build 6): each fortress must stand on its own once the load
           # stabilizer is released, with no shot fired.
-          for lv in 1 9 13 17 20; do
+          for lv in 2 5 9 12 16 20; do
             xcrun simctl launch "$UDID" com.cnmbuckstudios.cosmic-destruction -SmokeTestLevel $lv -SmokeTestIdle
             sleep 13
             xcrun simctl io "$UDID" screenshot "screenshots/3-idle-level$lv.png" >/dev/null 2>&1 || true

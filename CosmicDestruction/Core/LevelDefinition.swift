@@ -37,7 +37,7 @@ enum BlockKind: String, CaseIterable {
         case .energy: return 1.2
         case .reinforced: return 5
         case .barrier: return 1
-        case .brick: return 6
+        case .brick: return 15
         }
     }
 }
@@ -104,6 +104,9 @@ struct LevelDefinition: Identifiable, Equatable {
     /// Starting cannon elevation, chosen so an un-aimed first shot still
     /// strikes the structure instead of sailing through an opening.
     var defaultElevation: Float = GameRules.defaultElevationDegrees
+    /// Toughness (build 6): scales the high-energy impact on this level. Below 1,
+    /// the castle's masonry absorbs part of each blast, so it takes more hits.
+    var impactScale: Float = 1
 
     var targetBlockCount: Int { blocks.filter(\.isTarget).count }
 

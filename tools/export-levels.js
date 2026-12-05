@@ -62,7 +62,8 @@ for (const l of LEVELS) {
   lines.push(`        structureOrigin: ${vec(l.origin)},`);
   lines.push(`        blocks: blocks${l.id},`);
   lines.push(`        cameraPullBack: ${num(l.pull || 0)},`);
-  lines.push(`        defaultElevation: ${num(l.el)}`);
+  lines.push(`        defaultElevation: ${num(l.el)},`);
+  lines.push(`        impactScale: ${num(l.tough || 1)}`);
   lines.push('    )');
 }
 lines.push('}');
