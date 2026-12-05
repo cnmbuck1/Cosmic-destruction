@@ -33,6 +33,7 @@ Chris's asks, in order: one robust structure per level ("more pentagon, less lea
 - Impact presets A and B: radius 2.0 -> 1.5 m.
 - Footprint: the island's physics floor narrows at the back (rel. z -2.0 spans only x -1..2); castles stay within |x| <= 3, z -2..3.1. Shield walls at z 2.6-2.85.
 - 112 to 355 pieces per level. Frame rate with 300+ bodies on a device is not verified; the CI simulator is CPU-rendered.
+- Foundations (heavy non-targets) are static (BlockSpec.isStatic): heavy bricks on light dynamic foundations made SceneKit towers sag and fall unprovoked. The web preview also needed `body.aabbNeedsUpdate = true` for static bodies.
 - Checks: no overlapping pieces; all levels stand still for 8 s with and without stabilizer damping (web) and with the stabilizer released and no shot (iOS CI `-SmokeTestIdle`); an un-aimed first shot hits every level. iOS (SceneKit) is more destructive than the web preview, so check CI smoke results too.
 
 ## Build 5 (planets every 10 levels, FIRE button, 20 levels)
