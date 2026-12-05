@@ -327,6 +327,13 @@ final class GameSession: ObservableObject, AimInputDelegate {
         fire()
     }
 
+    /// Smoke-test hook: releases the load stabilizer without firing, to check
+    /// that a structure stands on its own under normal damping.
+    func debugReleaseStabilizers() {
+        structure.setStabilized(false, tuning: tuning)
+        stabilizersReleased = true
+    }
+
     /// Smoke-test hook: true when a shot can be fired now.
     var debugCanFire: Bool { canAim }
 
@@ -496,7 +503,7 @@ final class GameSession: ObservableObject, AimInputDelegate {
             let a = contact.nodeA, b = contact.nodeB
             if let orb = orbs.orb(for: a) ?? orbs.orb(for: b) {
                 let other = orb.node === a ? b : a
-                if let block = structure.block(for: other), !block.spec.kind.isStatic {
+                if let block = structure.block(for: other), !block.spec.isStatic {
                     orbHitBlock(orb, block: block, contact: contact)
                 } else if contact.impulse > 10 {
                     effects.dust(at: contact.point, intensity: 0.5, time: simTime)
@@ -530,6 +537,7 @@ final class GameSession: ObservableObject, AimInputDelegate {
             let speed = simd_length(incoming)
             let direction = speed > 1 ? incoming / speed : orb.launchDirection
             let energy = (speed / max(tuning.launchSpeed, 1)).clamped(0.3, 1.2) * (orb.supplementalCount == 0 ? 1 : 0.5)
+                * level.impactScale
             orb.supplementalCount += 1
             orb.lastSupplementalTime = simTime
             supplementalThisShot += 1

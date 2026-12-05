@@ -40,6 +40,8 @@ struct GameView: View {
         .task {
             // CI smoke test hooks:
             // `-SmokeTestAutoFire` fires one shot at the default aim after 2 s.
+            // `-SmokeTestIdle` releases the stabilizer without firing and logs the
+            // level state 8 s later to Documents/idle-results.txt.
             // `-SmokeTestTargets "x,y,z;x,y,z"` aims at each world point in turn and
             // fires as soon as the previous shot resolves, appending a summary line
             // per shot to Documents/smoke-results.txt.
@@ -50,6 +52,17 @@ struct GameView: View {
                     return v.count == 3 ? SIMD3<Float>(v[0], v[1], v[2]) : nil
                 }
                 await runSmokeTargets(targets)
+                return
+            }
+            if args.contains("-SmokeTestIdle") {
+                // Stability check: release the stabilizer without firing, wait 8 s,
+                // and log how much of the structure fell over on its own.
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                session.debugReleaseStabilizers()
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                    .appendingPathComponent("idle-results.txt")
+                try? "level \(session.level.id) idle 8 s: \(session.debugSummary)\n".write(to: url, atomically: true, encoding: .utf8)
                 return
             }
             guard args.contains("-SmokeTestAutoFire") else { return }

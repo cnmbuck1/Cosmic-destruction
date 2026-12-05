@@ -1,5 +1,41 @@
 # Implementation notes
 
+## Build 6 (one brick castle per level, each with its own personality)
+
+Chris's asks, in order: one robust structure per level ("more pentagon, less leaning tower of Pisa", castle towers welcome); then taller walls and "hundreds of smaller blocks rather than 20 bigger blocks"; then "they all play exactly the same: aim middle, move left and right". So every level is now one brick castle with its own shape and its own way to crack it.
+
+| # | Castle | Shape | How to crack it |
+| --- | --- | --- | --- |
+| 1 | Lunar Gateway | small pentagon fort with a gate | through the gate to the keep |
+| 2 | Twin Spires | two 4 m spires, low gatehouse wall | aim high; most bricks are in the spires |
+| 3 | Orbital Citadel | low octagon ring, tall two-tier citadel | lob over the ring |
+| 4 | Neon Pylons | square fort left, wall out to a tall pylon right | off-center targets |
+| 5 | Relay Array | high bridge with cores on two brick piers | knock out a pier |
+| 6 | Jade Steps | stepped pyramid of nested rings | peel the rings |
+| 7 | Arc Causeway | narrow and deep, keep at the far end | shoot down the line / lob |
+| 8 | Sentinel Wall | very tall front wall, keep hidden behind | arc over |
+| 9 | Cryo Spires | seven needles on an arc, low gravity | start the dominoes |
+| 10 | Reactor Ring | hexagon of core towers around a reactor donjon | |
+| 11 | Twin Bastions | kite/arrowhead pointing at the cannon | break the point, then the flanks |
+| 12 | Prism Keep | one colossal three-tier keep | hit it low and topple it |
+| 13 | Crown of the Void | outer pentagon plus inner ward with four spires | walls within walls |
+| 14 | Rust Towers | zigzag skyline of log towers | each tower stands alone |
+| 15 | Valles Span | log-pier bridge; shields guard the piers | hit the deck or lob |
+| 16 | Olympus Steps | big stepped mound | peel the rings |
+| 17 | Red Citadel | hexagon outer ring plus inner ward | breach outer, then inner |
+| 18 | Phobos Array | lopsided: low yard left, tall log cluster right | off-center, behind shields |
+| 19 | Dust Devil | six swept arms around a core | |
+| 20 | Crown of Mars | pentagon of log towers around a stepped citadel | everything |
+
+- Kit (web preview `LEVELS` block): `turret`, `curtain`, `ringCourse`, `donjon` (stacked tiers), `keep`, `terraces` (nested rings), `chain` (towers at arbitrary points joined by walls; `skip` anchors a wall to an existing tower), `bridge`, `fortress` (regular polygon).
+- Block kind `brick`, density 15 (a wall brick is about 0.75 kg). At density 6 the 14 kg orb plowed through and most castles fell in one or two shots.
+- Level toughness `impactScale` (web: `tough`) scales the high-energy impact per level; armored castles absorb part of each blast.
+- Impact presets A and B: radius 2.0 -> 1.5 m.
+- Footprint: the island's physics floor narrows at the back (rel. z -2.0 spans only x -1..2); castles stay within |x| <= 3, z -2..3.1. Shield walls at z 2.6-2.85.
+- 112 to 355 pieces per level. Frame rate with 300+ bodies on a device is not verified; the CI simulator is CPU-rendered.
+- Foundations (heavy non-targets) are static (BlockSpec.isStatic): heavy bricks on light dynamic foundations made SceneKit towers sag and fall unprovoked. The web preview also needed `body.aabbNeedsUpdate = true` for static bodies.
+- Checks: no overlapping pieces; all levels stand still for 8 s with and without stabilizer damping (web) and with the stabilizer released and no shot (iOS CI `-SmokeTestIdle`); an un-aimed first shot hits every level. iOS (SceneKit) is more destructive than the web preview, so check CI smoke results too.
+
 ## Build 5 (planets every 10 levels, FIRE button, 20 levels)
 
 - Worlds: levels 1–10 are on the Moon, 11–20 on Mars, and 21–80 will be Mercury, Venus, Jupiter, Saturn, Uranus and Neptune. A world is only the look: a painted equirectangular sky with its planet (Earth over the Moon, Phobos and Deimos over Mars, the Sun for Mercury, cloud decks for Venus, and the giants themselves), a ground tint, recolored glowing veins, and relit scenes. Physics stay per level. Data: `Core/WorldTheme.swift` and `WORLDS` in the web preview; sky painting: `Scene/SkyPainter.swift` and `spaceTexture(w)`.

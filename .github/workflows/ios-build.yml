@@ -43,7 +43,7 @@ jobs:
           # then a glancing hit on the right pylon's outer edge. The app logs
           # progress / void / score after each shot to Documents/smoke-results.txt.
           xcrun simctl launch "$UDID" com.cnmbuckstudios.cosmic-destruction -SmokeTestLevel 1 \
-            -SmokeTestTargets "0,1.0,-3.0;-2.3,1.0,-3.0;2.75,1.6,-3.0"
+            -SmokeTestTargets "0,0.6,-1.5;-1.06,0.8,-1.5;0,1.5,-2.7"
           # Capture launchctl output first: piping straight into `grep -q` lets grep
           # exit early, launchctl dies of SIGPIPE, and pipefail reports a false crash.
           app_running() { local jobs; jobs=$(xcrun simctl spawn "$UDID" launchctl list); grep -q cosmic-destruction <<<"$jobs"; }
@@ -61,6 +61,16 @@ jobs:
           cat "$DATA/Documents/smoke-results.txt" | tee screenshots/level1-results.txt || echo "(no results file)"
           xcrun simctl terminate "$UDID" com.cnmbuckstudios.cosmic-destruction || true
           sleep 2
+          # Stability (build 6): each fortress must stand on its own once the load
+          # stabilizer is released, with no shot fired.
+          for lv in 2 9 13 14 17 18 19; do
+            xcrun simctl launch "$UDID" com.cnmbuckstudios.cosmic-destruction -SmokeTestLevel $lv -SmokeTestIdle
+            sleep 13
+            xcrun simctl io "$UDID" screenshot "screenshots/3-idle-level$lv.png" >/dev/null 2>&1 || true
+            cat "$DATA/Documents/idle-results.txt" | tee -a screenshots/idle-results.txt || echo "(no idle result for level $lv)"
+            xcrun simctl terminate "$UDID" com.cnmbuckstudios.cosmic-destruction || true
+            sleep 2
+          done
           xcrun simctl launch "$UDID" com.cnmbuckstudios.cosmic-destruction -SmokeTestLevel 20 -SmokeTestAutoFire
           sleep 4;  xcrun simctl io "$UDID" screenshot screenshots/5-level20-loaded.png
           sleep 6;  xcrun simctl io "$UDID" screenshot screenshots/6-level20-after-shot.png

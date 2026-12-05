@@ -18,6 +18,8 @@ enum BlockKind: String, CaseIterable {
     case reinforced
     /// Fixed shield wall (build 4). Never moves or counts; shots must arc over it.
     case barrier
+    /// Small dense masonry brick (build 6). Fortresses are built from hundreds of them.
+    case brick
 
     var isHeavy: Bool { self == .heavy }
     /// Barriers are static bodies: they block shots but are not destructible.
@@ -35,6 +37,7 @@ enum BlockKind: String, CaseIterable {
         case .energy: return 1.2
         case .reinforced: return 5
         case .barrier: return 1
+        case .brick: return 15
         }
     }
 }
@@ -72,6 +75,11 @@ struct BlockSpec: Equatable {
     /// Neon trim color; nil = plain metal (energy cores default to cyan).
     var neon: NeonColor? = nil
 
+    /// Fixed in place: shield walls, and (build 6) the heavy non-target
+    /// foundations under walls and towers. Anchoring the foundations keeps tall,
+    /// heavy brick stacks from sinking and creeping on a lighter dynamic base.
+    var isStatic: Bool { kind.isStatic || (kind == .heavy && !isTarget) }
+
     /// Volume in m³ (wedges are half a box).
     var volume: Float {
         let box = size.x * size.y * size.z
@@ -101,6 +109,9 @@ struct LevelDefinition: Identifiable, Equatable {
     /// Starting cannon elevation, chosen so an un-aimed first shot still
     /// strikes the structure instead of sailing through an opening.
     var defaultElevation: Float = GameRules.defaultElevationDegrees
+    /// Toughness (build 6): scales the high-energy impact on this level. Below 1,
+    /// the castle's masonry absorbs part of each blast, so it takes more hits.
+    var impactScale: Float = 1
 
     var targetBlockCount: Int { blocks.filter(\.isTarget).count }
 

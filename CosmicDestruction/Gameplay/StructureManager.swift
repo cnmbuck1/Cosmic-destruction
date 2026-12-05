@@ -68,7 +68,7 @@ final class StructureManager {
             node.addChildNode(visual)
 
             // Barriers (shield walls) are fixed: they block shots but never move or count.
-            let body = SCNPhysicsBody(type: spec.kind.isStatic ? .static : .dynamic, shape: physicsShape(for: spec))
+            let body = SCNPhysicsBody(type: spec.isStatic ? .static : .dynamic, shape: physicsShape(for: spec))
             body.categoryBitMask = PhysicsCategory.block
             body.collisionBitMask = PhysicsCategory.block | PhysicsCategory.orb | PhysicsCategory.platform
             body.contactTestBitMask = PhysicsCategory.block | PhysicsCategory.platform
@@ -151,7 +151,7 @@ final class StructureManager {
     }
 
     private func apply(tuning: PhysicsTuning, to block: Block) {
-        guard let body = block.node.physicsBody, !block.spec.kind.isStatic else { return }
+        guard let body = block.node.physicsBody, !block.spec.isStatic else { return }
         body.mass = CGFloat(Self.mass(for: block.spec, tuning: tuning))
         body.friction = CGFloat(tuning.blockFriction)
         body.restitution = CGFloat(tuning.blockRestitution)
@@ -186,7 +186,7 @@ final class StructureManager {
         forward.y = max(forward.y, -0.2)
         forward = simd_length(forward) > 0.001 ? simd_normalize(forward) : SIMD3<Float>(0, 0, -1)
         var pushed = 0
-        for block in blocks where !block.isGone && !block.isRemoved && !block.spec.kind.isStatic {
+        for block in blocks where !block.isGone && !block.isRemoved && !block.spec.isStatic {
             guard let body = block.node.physicsBody else { continue }
             let p = block.node.presentation.simdWorldPosition
             let offset = p - center

@@ -229,8 +229,8 @@ const SCORE = { displaceDist: 0.7, displaceTiltDeg: 30, ptsDisplaced: 100, ptsAb
 // Impact presets (ImpactPreset): dv = peak velocity change at the impact point (m/s),
 // fwd/radial/up = direction weights, spin = tumble (rad/s), cap = max dv per block.
 const PRESETS = {
-  A: { name: "Moderate", dv: 6.5, radius: 2.0, fwd: 0.7, radial: 0.35, up: 0.25, spin: 3, cap: 9, falloff: 1.4 },
-  B: { name: "Powerful", dv: 10.5, radius: 2.0, fwd: 0.7, radial: 0.3, up: 0.35, spin: 5, cap: 14, falloff: 1.2 },
+  A: { name: "Moderate", dv: 6.5, radius: 1.5, fwd: 0.7, radial: 0.35, up: 0.25, spin: 3, cap: 9, falloff: 1.4 },
+  B: { name: "Powerful", dv: 10.5, radius: 1.5, fwd: 0.7, radial: 0.3, up: 0.35, spin: 5, cap: 14, falloff: 1.2 },
   C: { name: "Spectacular", dv: 15, radius: 3.2, fwd: 0.6, radial: 0.5, up: 0.45, spin: 8, cap: 20, falloff: 1.0 },
 };
 let presetKey = "B";
@@ -251,197 +251,312 @@ const LEVELS = (() => {
   // With `armor` on, standard target pieces are built as reinforced blocks (trimmed in the level's neon).
   const B = (neon = null, armor = false) => { const blocks = []; return { blocks, neon, put(k, s, x, z, base, t = true, yaw = 0, n = null) { if (armor && t && k === "standard") { k = "reinforced"; n = n || neon || "cyan"; } blocks.push({ c: [x, base + g + s[1] / 2, z], s, k, t, yaw, n }); return base + g + s[1]; } }; };
 
-  // ---- Structure kit (build 4). Each helper builds one free-standing piece, so the number of
-  // pieces and how sturdy each one is set a level's difficulty. `n` = trim color for caps,
-  // points and cores; columns and walls stay plain metal.
-  // Pylon: twin stacked columns on a heavy plinth, capital, top block and point.
-  const pylon = (b, x, z, o = {}) => {
-    const n = o.n || b.neon, lv = o.levels || 2, h = o.h || 0.95;
-    const plinth = b.put("heavy", [1.2, 0.4, 1.2], x, z, 0, false); let top = 0;
-    for (const dz of [-0.3, 0.3]) { let base = plinth; for (let i = 0; i < lv; i++) base = b.put("column", [0.4, h, 0.4], x, z + dz, base); top = base; }
-    const cap = b.put("standard", [1.0, 0.3, 1.0], x, z, top, true, 0, n);
-    const head = b.put(o.core ? "energy" : "standard", [0.6, 0.6, 0.6], x, z, cap, true, 0, n);
-    b.put("wedge", [0.7, 0.45, 0.7], x, z, head, true, 0, n);
-  };
-  // Gate: two column stacks carry a lintel with an energy core and a crown.
-  const gate = (b, x, z, o = {}) => {
-    const n = o.n || b.neon, w = o.w || 1.6, lv = o.levels || 2;
-    const base = b.put("heavy", [w - 0.1, 0.35, 1.0], x, z, 0, false); let top = 0;
-    for (const dx of [-(w / 2 - 0.3), w / 2 - 0.3]) { let t = base; for (let i = 0; i < lv; i++) t = b.put("column", [0.4, 0.9, 0.4], x + dx, z, t); top = t; }
-    const lintel = b.put("beam", [w, 0.4, 0.8], x, z, top, true, 0, n);
-    const core = b.put("energy", [0.65, 0.65, 0.65], x, z, lintel, true, 0, n);
-    b.put("wedge", [0.8, 0.5, 0.7], x, z, core, true, 0, n);
-  };
-  // Ziggurat: stepped stack of cubes, sturdy, so one hit only strips part of it.
-  const ziggurat = (b, x, z, o = {}) => {
-    const n = o.n || b.neon, layers = o.layers || 3, c = o.cube || 0.5, step = c + 0.006;
-    let base = b.put("heavy", [layers * step + 0.1, 0.3, layers * step + 0.1], x, z, 0, false);
-    for (let L = layers; L >= 1; L--) {
-      let top = base;
-      for (let i = 0; i < L; i++) for (let j = 0; j < L; j++)
-        top = b.put(L === 1 ? "energy" : "standard", [c, c, c], x + (i - (L - 1) / 2) * step, z + (j - (L - 1) / 2) * step, base, true, 0, L === 1 || o.trimAll ? n : null);
-      base = top;
-    }
-    b.put("wedge", [c, c * 0.8, c], x, z, base, true, 0, n);
-  };
-  // Spire: tapering stack of blocks on a plinth, tall and easy to topple.
-  const spire = (b, x, z, o = {}) => {
-    const n = o.n || b.neon, sizes = o.sizes || [0.7, 0.6, 0.5, 0.4];
-    let base = b.put("heavy", [0.9, 0.3, 0.9], x, z, 0, false);
-    sizes.forEach((sz, i) => { base = b.put(i === sizes.length - 1 && o.core ? "energy" : "standard", [sz, sz * 1.1, sz], x, z, base, true, 0, i % 2 ? n : null); });
-    b.put("wedge", [0.45, 0.6, 0.45], x, z, base, true, 0, n);
-  };
   // Shield wall: a fixed energy barrier (not a target) that blocks flat shots.
   const wall = (b, x, z, len, o = {}) => {
     const rows = o.rows || 1, c = 0.6, cnt = Math.round(len / (c + 0.006));
     // One fixed slab per wall: shots must arc over it; it never falls, so it can't knock pieces over.
     b.put("barrier", [cnt * (c + 0.006), rows * c, 0.5], x, z, 0, false, 0, o.n || "red");
   };
-  // Bridge: two column pairs joined by a deck that carries blocks; dropping either end drops the deck.
-  const bridge = (b, x, z, o = {}) => {
-    const n = o.n || b.neon, span = o.span || 2.4; let top = 0;
-    for (const dx of [-span / 2, span / 2]) {
-      const p = b.put("heavy", [0.9, 0.3, 0.9], x + dx, z, 0, false); let t = p;
-      for (let i = 0; i < (o.levels || 2); i++) t = b.put("column", [0.45, 0.9, 0.45], x + dx, z, t);
-      top = t;
-    }
-    const deck = b.put("beam", [span + 0.6, 0.35, 0.8], x, z, top, true, 0, n);
-    for (const dx of [-span / 3, 0, span / 3]) b.put(dx === 0 ? "energy" : "standard", [0.5, 0.5, 0.5], x + dx, z, deck, true, 0, dx === 0 ? n : null);
+  // ---- Fortress kit (build 6). Every level is ONE fortress built from a few hundred small
+  // masonry bricks: a pentagonal ring of brick curtain walls with a brick tower at each corner
+  // and a brick keep in the courtyard. Walls are laid in running bond and towers in alternating
+  // courses, so a hit blasts a hole where it lands and the rest of the castle stands.
+  // Walls, towers and the keep sit on heavy foundations (not targets).
+  // Difficulty comes from wall and tower height, the keep, armored caps, shield walls that
+  // force lobbed shots, and the threshold.
+  // Rotation: yaw turns a piece's local x axis toward (cos yaw, -sin yaw) in the xz plane.
+  const rot = (x, z, yaw, lx, lz) => [x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
+  const yawOf = (dx, dz) => Math.atan2(-dz, dx);
+  const GAP = 0.006, FOOT = 0.2;
+  // Roof on a capped top: "wedge" (pointed), "core" (energy core with a point), "spire" (tall point).
+  const roofOn = (b, x, z, yaw, cap, roof, n, s = 0.44) => {
+    if (roof === "core") { const c = b.put("energy", [s, s, s], x, z, cap, true, yaw, n); b.put("wedge", [s, s * 0.8, s], x, z, c, true, yaw, n); }
+    else b.put("wedge", roof === "spire" ? [s, 0.85, s] : [s, 0.5, s], x, z, cap, true, yaw, n);
   };
-
-  // Lunar Gateway (build 3): three separate pieces (left pylon, central gate, right pylon),
-  // so one direct hit wrecks one piece and maybe part of a neighbour, never the whole site.
-  const l1 = B();
-  for (const x of [-2.3, 2.3]) {
-    const plinth = l1.put("heavy", [1.2, 0.4, 1.2], x, 0, 0, false); let top = 0;
-    for (const z of [-0.3, 0.3]) { const lo = l1.put("column", [0.4, 0.95, 0.4], x, z, plinth); top = l1.put("column", [0.4, 0.95, 0.4], x, z, lo); }
-    const cap = l1.put("standard", [1.0, 0.3, 1.0], x, 0, top);
-    const cube = l1.put("standard", [0.6, 0.6, 0.6], x, 0, cap);
-    l1.put("wedge", [0.7, 0.45, 0.7], x, 0, cube);
-  }
-  const gBase = l1.put("heavy", [1.5, 0.35, 1.0], 0, 0, 0, false); let gTop = 0;
-  for (const x of [-0.5, 0.5]) { const lo = l1.put("column", [0.4, 0.9, 0.4], x, 0, gBase); gTop = l1.put("column", [0.4, 0.9, 0.4], x, 0, lo); }
-  const gBeam = l1.put("beam", [1.6, 0.4, 0.8], 0, 0, gTop);
-  const coreTop = l1.put("energy", [0.65, 0.65, 0.65], 0, 0, gBeam);
-  l1.put("wedge", [0.8, 0.5, 0.7], 0, 0, coreTop);
-  // Levels 2+ (build 4): difficulty rises through more separate pieces (each hit wrecks about
-  // one), sturdier pieces, pieces hidden behind others or behind shield walls, and higher targets.
-  const L = [];
-  const addLevel = (id, name, diff, opts, build) => { const b = B(opts.neon || null, !!opts.armor); build(b); L.push({ id, name, diff, blocks: b.blocks, gravity: -9.5, origin: [0, 0, -3.4], pull: 0, el: 6, ...opts }); };
-
-  addLevel(2, "Twin Spires", "Easy", { tag: "Two spires flank a gate.", shots: 5, threshold: 0.65, stars: [3, 4, 5] }, (b) => {
-    spire(b, -2.2, 0); spire(b, 2.2, 0); gate(b, 0, -0.2);
-  });
-  addLevel(3, "Orbital Citadel", "Easy", { tag: "Pylons guard a stepped core.", shots: 6, threshold: 0.8, stars: [3, 4, 6], pull: 0.3 }, (b) => {
-    pylon(b, -2.4, 0.3); pylon(b, 2.4, 0.3); ziggurat(b, 0, -0.6, { layers: 3 });
-  });
-  addLevel(4, "Neon Pylons", "Moderate", { tag: "Magenta pylons, two rows deep.", neon: "magenta", shots: 6, threshold: 0.7, stars: [3, 4, 6], pull: 0.3 }, (b) => {
-    pylon(b, -1.8, 0.9); pylon(b, 1.8, 0.9); pylon(b, -0.9, -0.9, { core: true }); pylon(b, 0.9, -0.9, { core: true });
-  });
-  addLevel(5, "Relay Array", "Moderate", { tag: "A bridge between four spires.", neon: "magenta", shots: 7, threshold: 0.8, stars: [4, 5, 7], pull: 0.4 }, (b) => {
-    spire(b, -2.7, 1.0); spire(b, 2.7, 1.0); bridge(b, 0, 0.6, { span: 2.0 });
-    spire(b, -1.0, -1.2, { core: true }); spire(b, 1.0, -1.2, { core: true });
-  });
-  addLevel(6, "Jade Steps", "Moderate", { tag: "Armored steps. Hit them square.", neon: "lime", armor: true, shots: 7, threshold: 0.85, stars: [4, 5, 7], pull: 0.5 , origin: [0, 0, -3.0]}, (b) => {
-    for (const x of [-2.2, 0, 2.2]) ziggurat(b, x, -0.7, { layers: 2 });
-    spire(b, -1.1, 1.1, { n: "magenta" }); spire(b, 1.1, 1.1, { n: "magenta" });
-  });
-  addLevel(7, "Arc Causeway", "Hard", { tag: "Two causeways shield the spires.", neon: "lime", armor: true, shots: 7, threshold: 0.85, stars: [4, 5, 7], pull: 0.5 , origin: [0, 0, -3.0]}, (b) => {
-    bridge(b, -1.5, 1.0, { span: 1.6 }); bridge(b, 1.5, 1.0, { span: 1.6, n: "magenta" });
-    for (const x of [-1.8, 0, 1.8]) spire(b, x, -1.1, { core: x === 0, n: x === 0 ? "magenta" : null });
-  });
-  addLevel(8, "Sentinel Wall", "Hard", { tag: "Arc your shots over the wall.", neon: "amber", armor: true, shots: 8, threshold: 0.85, stars: [5, 6, 8], pull: 0.5, el: 9 }, (b) => {
-    wall(b, 0, 2.1, 4.8);
-    for (const x of [-2.1, 0, 2.1]) gate(b, x, 0.2, { w: 1.2 });
-    spire(b, -1.0, -1.3); spire(b, 1.0, -1.3);
-  });
-  addLevel(9, "Cryo Spires", "Hard", { tag: "Seven spires, low gravity.", neon: "amber", armor: true, shots: 8, threshold: 0.8, stars: [5, 6, 8], pull: 0.6, gravity: -8.5 }, (b) => {
-    for (const x of [-2.7, -0.9, 0.9, 2.7]) spire(b, x, 1.1, { sizes: [0.6, 0.55, 0.5, 0.45, 0.4], n: "lime" });
-    for (const x of [-1.8, 0, 1.8]) spire(b, x, -0.6, { sizes: [0.6, 0.55, 0.5, 0.45, 0.4], core: true });
-  });
-  addLevel(10, "Reactor Ring", "Expert", { tag: "Spires ring a reactor core.", neon: "red", armor: true, shots: 8, threshold: 0.85, stars: [5, 6, 8], pull: 0.7, origin: [0, 0, -3.0] }, (b) => {
-    ziggurat(b, 0, 0.3, { layers: 2, n: "amber" });
-    [[-2.4, 1.0], [2.4, 1.0], [-2.0, -0.9], [2.0, -0.9], [0, -1.5]].forEach(([x, z], i) => spire(b, x, z, { core: i === 4, n: i % 2 ? "amber" : "red" }));
-  });
-  addLevel(11, "Twin Bastions", "Expert", { tag: "Walls guard two rows of towers.", neon: "red", armor: true, shots: 10, threshold: 0.9, stars: [6, 8, 10], pull: 0.7, el: 10, origin: [0, 0, -3.0] }, (b) => {
-    wall(b, -1.8, 1.9, 1.8); wall(b, 1.8, 1.9, 1.8);
-    for (const [i, x] of [-2.7, -0.9, 0.9, 2.7].entries()) spire(b, x, 0.6, { n: i % 3 ? "red" : "amber" });
-    pylon(b, -1.8, -1.0, { levels: 1, n: "amber" }); spire(b, 0, -1.2, { core: true, n: "magenta" }); pylon(b, 1.8, -1.0, { levels: 1, n: "amber" });
-  });
-  addLevel(12, "Prism Keep", "Expert", { tag: "Clear the keep almost entirely.", neon: "violet", armor: true, shots: 10, threshold: 0.85, stars: [6, 8, 10], pull: 0.8, el: 10, origin: [0, 0, -3.0] }, (b) => {
-    wall(b, 0, 1.9, 4.2);
-    for (const [i, x] of [-2.7, -0.9, 0.9, 2.7].entries()) spire(b, x, 0.6, { n: i % 3 ? "violet" : "lime" });
-    for (const x of [-1.8, 0, 1.8]) spire(b, x, -1.0, { core: true, sizes: [0.7, 0.6, 0.55, 0.5, 0.45] });
-  });
-  addLevel(13, "Crown of the Void", "Master", { tag: "Every color. Leave nothing standing.", neon: "violet", armor: true, shots: 11, threshold: 0.95, stars: [7, 9, 11], pull: 0.9, el: 11, gravity: -9, origin: [0, 0, -3.0] }, (b) => {
-    wall(b, -1.9, 1.95, 1.8); wall(b, 1.9, 1.95, 1.8); wall(b, 0, 1.95, 1.2);
-    for (const [i, x] of [-2.7, -0.9, 0.9, 2.7].entries()) spire(b, x, 0.7, { sizes: [0.65, 0.6, 0.55, 0.5, 0.45], n: ["magenta", "lime", "amber", "red"][i] });
-    pylon(b, -1.8, -0.9, { levels: 2, core: true, n: "cyan" }); ziggurat(b, 0, -1.0, { layers: 2, n: "violet" }); pylon(b, 1.8, -0.9, { levels: 2, core: true, n: "cyan" });
-  });
-
-  // ---- Mars (build 5): levels 14-20 add a crosshatched tower piece. ----
-  // Tower: beams laid in alternating directions (like a log stack) under an energy core.
-  // Each layer is two beams, so a hit strips layers rather than felling the whole tower.
-  const tower = (b, x, z, o = {}) => {
-    const n = o.n || b.neon, layers = o.layers || 4, w = o.w || 0.95;
-    let base = b.put("heavy", [w + 0.15, 0.3, w + 0.15], x, z, 0, false);
-    for (let i = 0; i < layers; i++) {
+  // Corner tower: a foundation, then courses of two bricks that alternate direction (a log crib
+  // on Mars, with a gap between the logs), a capped parapet with optional merlons, and a roof.
+  const turret = (b, x, z, yaw, o = {}) => {
+    const n = o.n || b.neon, T = o.T || 0.8, courses = o.courses || 6, h = o.h || 0.3;
+    // `base` > 0 builds on top of something (a bridge deck) instead of a foundation.
+    let base = o.base || b.put("heavy", [T + 0.1, FOOT, T + 0.1], x, z, 0, false, yaw);
+    for (let i = 0; i < courses; i++) {
       let top = base;
-      // "standard" logs become reinforced on armored levels, so towers resist a glancing hit.
-      for (const d of [-(w / 2 - 0.15), w / 2 - 0.15]) top = i % 2 ? b.put("standard", [0.3, 0.26, w], x + d, z, base, true, 0, i === layers - 1 ? n : null) : b.put("standard", [w, 0.26, 0.3], x, z + d, base, true, 0, i === layers - 1 ? n : null);
+      const d = o.log ? T / 2 - 0.14 : T / 4 + GAP / 4, wdt = o.log ? 0.26 : T / 2 - GAP / 2;
+      // Slender towers (T <= 0.7) use one square block per course: pairs of thin bricks creep
+      // and lean in SceneKit when stacked high.
+      if (!o.log && T <= 0.7) { top = b.put("brick", [T, h, T], x, z, base, true, yaw); base = top; continue; }
+      for (const s of [-d, d]) {
+        const [px, pz] = i % 2 ? rot(x, z, yaw, s, 0) : rot(x, z, yaw, 0, s);
+        top = b.put("brick", i % 2 ? [wdt, h, T] : [T, h, wdt], px, pz, base, true, yaw);
+      }
       base = top;
     }
-    const core = b.put(o.core === false ? "standard" : "energy", [0.5, 0.5, 0.5], x, z, base, true, 0, n);
-    b.put("wedge", [0.5, 0.4, 0.5], x, z, core, true, 0, n);
-  };
-  const mars = { gravity: -9.5, origin: [0, 0, -3.0] };
-  addLevel(14, "Rust Towers", "Expert", { ...mars, tag: "Strip the log towers layer by layer.", neon: "amber", armor: true, shots: 9, threshold: 0.9, stars: [5, 7, 9], pull: 0.6, el: 9 }, (b) => {
-    wall(b, -1.9, 2.0, 1.8); wall(b, 1.9, 2.0, 1.8, { n: "amber" });
-    for (const x of [-2.2, 0, 2.2]) tower(b, x, 0.7, { layers: 4, n: x ? "amber" : "red" });
-    spire(b, -1.6, -1.1, { n: "red" }); spire(b, 0, -1.3, { core: true }); spire(b, 1.6, -1.1, { n: "red" });
-  });
-  addLevel(15, "Valles Span", "Expert", { ...mars, tag: "A span between two log towers.", neon: "amber", armor: true, shots: 10, threshold: 0.9, stars: [6, 8, 10], pull: 0.7, el: 10 }, (b) => {
-    wall(b, -1.9, 2.0, 1.6); wall(b, 1.9, 2.0, 1.6);
-    bridge(b, 0, 1.0, { span: 2.4, n: "red" });
-    tower(b, -2.7, 0.3, { layers: 4, w: 0.8, n: "red" }); tower(b, 2.7, 0.3, { layers: 4, w: 0.8, n: "red" });
-    spire(b, -1.6, -1.1); ziggurat(b, 0, -1.1, { layers: 2, n: "red" }); spire(b, 1.6, -1.1);
-  });
-  addLevel(16, "Olympus Steps", "Expert", { ...mars, tag: "A great stepped mound behind two towers.", neon: "red", armor: true, shots: 10, threshold: 0.9, stars: [6, 8, 10], pull: 0.7, el: 9 }, (b) => {
-    wall(b, 0, 2.0, 1.8, { n: "amber" });
-    ziggurat(b, 0, -0.8, { layers: 3, n: "amber" });
-    tower(b, -2.4, 0.9, { layers: 4 }); tower(b, 2.4, 0.9, { layers: 4 });
-    spire(b, -2.2, -1.1, { n: "amber" }); spire(b, 2.2, -1.1, { n: "amber" });
-  });
-  addLevel(17, "Red Citadel", "Master", { ...mars, tag: "Gates, towers and walls. Find a way in.", neon: "red", armor: true, shots: 11, threshold: 0.92, stars: [7, 9, 11], pull: 0.9, el: 11 }, (b) => {
-    wall(b, -2.0, 2.0, 1.8); wall(b, 0, 2.0, 1.0, { n: "amber" }); wall(b, 2.0, 2.0, 1.8);
-    gate(b, 0, 1.0, { w: 1.4, n: "amber" });
-    tower(b, -2.2, 0.6, { layers: 4, w: 0.85 }); tower(b, 2.2, 0.6, { layers: 4, w: 0.85 });
-    ziggurat(b, 0, -1.0, { layers: 2, n: "amber" });
-    spire(b, -2.0, -1.2); spire(b, 2.0, -1.2);
-  });
-  addLevel(18, "Phobos Array", "Master", { ...mars, tag: "Lob over the shields to reach the towers.", neon: "red", armor: true, shots: 11, threshold: 0.92, stars: [7, 9, 11], pull: 0.8, el: 10 }, (b) => {
-    wall(b, -1.6, 2.0, 2.2); wall(b, 1.6, 2.0, 2.2, { n: "amber" });
-    for (const x of [-2.4, -0.8, 0.8, 2.4]) tower(b, x, 0.4, { layers: 3, w: 0.8, n: x < 0 ? "red" : "amber" });
-    pylon(b, -1.6, -1.3, { levels: 1, core: true }); pylon(b, 1.6, -1.3, { levels: 1, core: true });
-  });
-  addLevel(19, "Dust Devil", "Master", { ...mars, tag: "A ring of spires and towers around the core.", neon: "amber", armor: true, shots: 11, threshold: 0.9, stars: [7, 9, 11], pull: 0.8, el: 10 }, (b) => {
-    wall(b, -1.3, 2.15, 1.6, { n: "amber" }); wall(b, 1.3, 2.15, 1.6, { n: "amber" });
-    ziggurat(b, 0, 0, { layers: 2, n: "red" });
-    for (let k = 0; k < 8; k++) {
-      const a = k / 8 * Math.PI * 2 + Math.PI / 8, x = Math.cos(a) * 2.2, z = Math.sin(a) * 1.4;
-      if (k % 2) tower(b, x, z, { layers: 3, w: 0.8, n: "red" }); else spire(b, x, z, { n: "amber", core: k % 4 === 0 });
+    if (o.cap === false) return base; // a bare pier, e.g. under a bridge deck
+    const cw = T + 0.12, cap = b.put("standard", [cw, 0.18, cw], x, z, base, true, yaw, n);
+    if (o.merlons) for (const [mx, mz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const m = 0.18, [px, pz] = rot(x, z, yaw, mx * (cw - m) / 2, mz * (cw - m) / 2);
+      b.put("brick", [m, m, m], px, pz, cap, true, yaw);
     }
+    roofOn(b, x, z, yaw, cap, o.roof || "wedge", n, o.merlons ? 0.4 : 0.48);
+  };
+  // Curtain wall from p0 to p1 (centerline), trimmed at each end to meet the towers. Running bond
+  // of small bricks on a heavy foundation; merlons along the top; with `gate`, the middle opens
+  // under a lintel carrying an energy core.
+  const curtain = (b, p0, p1, o = {}) => {
+    const n = o.n || b.neon, dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+    const yaw = yawOf(dx, dz), t0 = o.trim0 ?? 0.7, t1 = o.trim1 ?? 0.7, L = len - t0 - t1;
+    if (L < 0.3) return;
+    const at = (s) => [p0[0] + ux * (t0 + s), p0[1] + uz * (t0 + s)];
+    const courses = o.courses || 4, bh = o.bh || 0.25, th = o.th || 0.4, unit = o.brick || 0.46;
+    const [fx, fz] = at(L / 2), foot = o.base || b.put("heavy", [L - GAP, FOOT, th + 0.08], fx, fz, 0, false, yaw);
+    const run = (from, to, base, course) => {
+      // One course between distances `from` and `to` along the wall; returns its top.
+      const span = to - from, nb = Math.max(1, Math.round(span / unit));
+      const cuts = course % 2 && nb > 1 ? [0, 0.5, ...Array.from({ length: nb - 1 }, (_, i) => i + 1.5), nb].map((c) => Math.min(c, nb) / nb) : Array.from({ length: nb + 1 }, (_, i) => i / nb);
+      const uniq = [...new Set(cuts)];
+      let top = base;
+      for (let i = 0; i < uniq.length - 1; i++) {
+        const a = from + uniq[i] * span, c = from + uniq[i + 1] * span, [px, pz] = at((a + c) / 2);
+        top = b.put("brick", [c - a - GAP, bh, th], px, pz, base, true, yaw);
+      }
+      return top;
+    };
+    let top = foot;
+    if (o.gate) {
+      // Gate: two brick piers, a lintel across them, an energy core and a point above it.
+      const pier = Math.min(0.46, L / 3);
+      for (let i = 0; i < courses; i++) { run(0, pier, top, 0); top = run(L - pier, L, top, 0); }
+      const [mx, mz] = at(L / 2), lintel = b.put("beam", [L - GAP, 0.26, th], mx, mz, top, true, yaw, n);
+      top = run(0, L, lintel, 1);
+      const core = b.put("energy", [0.42, 0.42, 0.42], mx, mz, top, true, yaw, n);
+      b.put("wedge", [0.42, 0.36, 0.4], mx, mz, core, true, yaw, n);
+      return;
+    }
+    for (let i = 0; i < courses; i++) top = run(0, L, top, i);
+    if (o.merlons !== false) {
+      const m = 0.22, slots = Math.max(1, Math.floor((L + m) / (2 * m)));
+      for (let i = 0; i < slots; i++) { const s = L / 2 + (i - (slots - 1) / 2) * 2 * m, [px, pz] = at(s); b.put("brick", [m, m, th * 0.85], px, pz, top, true, yaw); }
+    }
+  };
+  // One course of a square brick ring T wide (wall thickness w): four runs in a pinwheel, each
+  // split into bricks about 0.5 m long; `mirror` flips the pinwheel so joints cross every course.
+  const ringCourse = (b, x, z, T, w, h, base, mirror) => {
+    const Lb = T - w, k = Math.max(1, Math.round(Lb / 0.5)), len = Lb / k, m = mirror ? -1 : 1; let top = base;
+    // Each run: start corner (sx, sz), direction (dx, dz).
+    for (const [sx, sz, dx, dz] of [[-T / 2, -T / 2 + w / 2, 1, 0], [T / 2 - w / 2, -T / 2, 0, 1], [T / 2, T / 2 - w / 2, -1, 0], [-T / 2 + w / 2, T / 2, 0, -1]])
+      for (let i = 0; i < k; i++) {
+        const cx = sx + dx * (i + 0.5) * len, cz = sz + dz * (i + 0.5) * len;
+        top = b.put("brick", dx ? [len - GAP, h, w - GAP] : [w - GAP, h, len - GAP], x + m * cx, z + cz, base, true, 0);
+      }
+    return top;
+  };
+  // Donjon: a tall keep of stacked tiers. Each tier is a square brick ring ({ T, courses }); a slab
+  // tops each tier and carries the next, narrower one. The top gets a parapet with merlons and an
+  // energy core, crowned by a spire. One wide, low tier after another makes a stepped pyramid.
+  const donjon = (b, x, z, o = {}) => {
+    const n = o.n || b.neon, h = 0.3, w = o.w || 0.36, tiers = o.tiers || [{ T: o.T || 1.3, courses: o.courses || 6 }];
+    let base = o.base || b.put("heavy", [tiers[0].T + 0.12, FOOT, tiers[0].T + 0.12], x, z, 0, false), T = 0, c = 0;
+    tiers.forEach((t, ti) => {
+      T = t.T;
+      for (let i = 0; i < t.courses; i++, c++) base = ringCourse(b, x, z, T, t.w || w, h, base, c % 2);
+      if (ti < tiers.length - 1) base = b.put("standard", [T + 0.1, 0.2, T + 0.1], x, z, base, true, 0, t.trim ? n : null);
+    });
+    const cw = T + 0.12, cap = b.put("standard", [cw, 0.2, cw], x, z, base, true, 0, n);
+    if (cw >= 0.9) for (const [mx, mz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.put("brick", [0.22, 0.22, 0.22], x + mx * (cw - 0.22) / 2, z + mz * (cw - 0.22) / 2, cap, true, 0);
+    const cs = cw >= 0.9 ? Math.min(0.5, cw - 0.5) : Math.min(0.42, cw - 0.1), core = b.put("energy", [cs, cs, cs], x, z, cap, true, 0, n);
+    if (o.crown) { const t = b.put("standard", [cs * 0.8, 0.45, cs * 0.8], x, z, core, true, 0, null); b.put("wedge", [cs * 0.8, 0.6, cs * 0.8], x, z, t, true, 0, n); }
+    else b.put("wedge", [cs, 0.5, cs], x, z, core, true, 0, n);
+  };
+  // Terraces: a stepped pyramid made of nested brick rings that each stand on the ground, the
+  // outer ones lower. From the front it reads as steps; a hit strips the outer rings one by one
+  // instead of dropping a whole floor. The innermost ring is a donjon with a parapet and core.
+  const terraces = (b, x, z, o = {}) => {
+    const rings = o.rings, n = o.n || b.neon;
+    rings.slice(0, -1).forEach((r, i) => {
+      const T = r.T, w = r.w || 0.34;
+      // Four strips: a ring-shaped foundation, then the same shape as a trimmed coping on top.
+      const strips = (kind, h, base, t, nn) => { let top = base; for (const [cx, cz, along] of [[0, -T / 2 + w / 2, 1], [0, T / 2 - w / 2, 1], [-T / 2 + w / 2, 0, 0], [T / 2 - w / 2, 0, 0]])
+        top = b.put(kind, along ? [T - GAP, h, w - GAP] : [w - GAP, h, T - 2 * w - 2 * GAP], x + cx, z + cz, base, t, 0, nn); return top; };
+      let base = strips("heavy", FOOT, 0, false, null);
+      for (let c = 0; c < r.courses; c++) base = ringCourse(b, x, z, T, w, 0.3, base, c % 2);
+      strips("standard", 0.12, base, true, n);
+    });
+    const last = rings[rings.length - 1];
+    donjon(b, x, z, { ...o, tiers: [{ T: last.T, courses: last.courses }] });
+  };
+  // Keep: a donjon with an optional step-in partway up.
+  const keep = (b, x, z, o = {}) => {
+    const T = o.T || 1.3, c = o.courses || 6;
+    donjon(b, x, z, { ...o, tiers: o.stepAt ? [{ T, courses: o.stepAt }, { T: Math.max(0.9, T - 0.36), courses: c - o.stepAt }] : [{ T, courses: c }] });
+  };
+  // Towers at the given points [x, z, turret options], joined in order by curtain walls (closed
+  // into a ring with `closed`). The general tool for irregular, asymmetric castles.
+  const trimFor = (t) => ((t.T || 0.8) + 0.1) * 0.72 + 0.06;
+  const chain = (b, pts, o = {}) => {
+    const opts = pts.map((p) => ({ ...(o.towers || {}), ...(p[2] || {}) }));
+    // A point with `skip` only anchors a wall end (a tower built elsewhere already stands there).
+    pts.forEach(([x, z], k) => opts[k].skip || turret(b, x, z, o.yaw ?? yawOf(x - (o.cx || 0), z - (o.cz ?? 0.3)), opts[k]));
+    const n = pts.length, segs = o.closed ? n : n - 1;
+    for (let k = 0; k < segs; k++) {
+      const k2 = (k + 1) % n;
+      curtain(b, pts[k], pts[k2], { ...(o.walls || {}), ...((o.wall && o.wall(k)) || {}), trim0: trimFor(opts[k]), trim1: trimFor(opts[k2]) });
+    }
+  };
+  // Bridge: two bare brick piers carry a deck beam with a brick gallery and energy cores on it,
+  // and a small turret over each pier. Knock out a pier and the whole span comes down.
+  const bridge = (b, xa, xb, z, o = {}) => {
+    const n = o.n || b.neon, T = o.T || 0.9, span = xb - xa, mid = (xa + xb) / 2;
+    let top = 0;
+    for (const x of [xa, xb]) top = turret(b, x, z, 0, { T, courses: o.courses || 7, cap: false, log: o.log, h: o.log ? 0.27 : 0.3 });
+    const deck = b.put("beam", [span + T, 0.24, T], mid, z, top, true, 0, n);
+    curtain(b, [xa, z], [xb, z], { base: deck, trim0: T / 2 + 0.08, trim1: T / 2 + 0.08, courses: o.gallery || 2, th: 0.36, merlons: false });
+    const gTop = deck + 0.004 + (o.gallery || 2) * (0.25 + 0.004);
+    const cores = o.cores || 3;
+    for (let i = 0; i < cores; i++) { const x = xa + T / 2 + 0.08 + (i + 0.5) * (span - T - 0.16) / cores; b.put("energy", [0.36, 0.36, 0.36], x, z, gTop, true, 0, n); }
+    for (const x of [xa, xb]) turret(b, x, z, 0, { T: T - 0.2, courses: o.capCourses || 2, base: deck, roof: o.roof || "core", merlons: o.merlons, log: false });
+  };
+  // Fortress: a polygon (pentagon by default) of corner towers and curtain walls with a flat face
+  // toward the cannon, wider than deep so the walls between towers have room, and a keep inside.
+  //   R: corner radius (the island fits R <= 2.1); wide / squash: x and depth scales; cz: center z;
+  //   towers: turret options for every corner; tower(k): per-corner overrides (k = 0 is the back
+  //   corner, then clockwise seen from above); walls: curtain options; gate: open the front wall;
+  //   keep: keep options or null.
+  const fortress = (b, o = {}) => {
+    const S = o.sides || 5, R = o.R || 2.05, cx = o.cx || 0, cz = o.cz ?? 0.3, wide = o.wide || 1.2, sq = o.squash || 0.85;
+    const V = Array.from({ length: S }, (_, k) => { const a = k * 2 * Math.PI / S + (S % 2 ? 0 : Math.PI / S); return [cx + R * wide * Math.sin(a), cz - R * sq * Math.cos(a)]; });
+    const towerOpts = (k) => ({ ...(o.towers || {}), ...(o.tower ? o.tower(k) || {} : {}) });
+    V.forEach(([x, z], k) => turret(b, x, z, yawOf(x - cx, z - cz), towerOpts(k)));
+    const front = Math.floor(S / 2);
+    for (let k = 0; k < S; k++) {
+      const k2 = (k + 1) % S;
+      curtain(b, V[k], V[k2], { ...(o.walls || {}), trim0: trimFor(towerOpts(k)), trim1: trimFor(towerOpts(k2)), gate: o.gate && k === front });
+    }
+    if (o.keep !== null) keep(b, cx + ((o.keep || {}).dx || 0), cz + ((o.keep || {}).dz || 0), o.keep || {});
+  };
+
+  const L = [];
+  const addLevel = (id, name, diff, opts, build) => { const b = B(opts.neon || null, !!opts.armor); build(b); L.push({ id, name, diff, blocks: b.blocks, gravity: -9.5, origin: [0, 0, -3.0], pull: 0, el: 6, ...opts }); };
+
+  // Each level is one castle with its own shape and its own way to crack it.
+  // ---- The Moon (levels 1-10) ----
+  addLevel(1, "Lunar Gateway", "Easy", { tag: "Blast through the gate to reach the keep.", shots: 5, threshold: 0.75, stars: [3, 4, 5], el: 5 }, (b) => {
+    fortress(b, { towers: { courses: 5 }, walls: { courses: 4 }, gate: true, keep: { courses: 5 } });
   });
-  addLevel(20, "Crown of Mars", "Master", { ...mars, tag: "Mars's last stand. Leave it all in the dust.", neon: "red", armor: true, shots: 12, threshold: 0.95, stars: [8, 10, 12], pull: 0.9, el: 11 }, (b) => {
-    wall(b, -1.9, 2.05, 1.8); wall(b, 0, 2.05, 1.0, { n: "amber" }); wall(b, 1.9, 2.05, 1.8);
-    for (const [i, x] of [-2.6, -0.9, 0.9, 2.6].entries()) tower(b, x, 0.8, { layers: 3, w: 0.8, n: i % 3 ? "red" : "amber" });
-    pylon(b, -1.8, -1.0, { levels: 2, core: true, n: "amber" }); ziggurat(b, 0, -1.0, { layers: 2, n: "red" }); pylon(b, 1.8, -1.0, { levels: 2, core: true, n: "amber" });
+  addLevel(2, "Twin Spires", "Easy", { tag: "Most of it is up high. Aim for the spires.", shots: 6, threshold: 0.75, stars: [3, 4, 6], el: 9 }, (b) => {
+    // Two slender spires hold most of the bricks; a low gatehouse wall joins them.
+    for (const x of [-1.8, 1.8]) turret(b, x, 0.2, 0, { T: 0.7, courses: 11, roof: "spire" });
+    chain(b, [[-1.8, 0.2, { T: 0.7, skip: true }], [1.8, 0.2, { T: 0.7, skip: true }]], { walls: { courses: 3 }, yaw: 0 });
+    keep(b, 0, -1.0, { courses: 4, T: 1.0 });
+  });
+  addLevel(3, "Orbital Citadel", "Easy", { tag: "A ring wall guards a tall citadel. Lob it in.", shots: 5, threshold: 0.82, stars: [3, 4, 5], pull: 0.3, el: 10 }, (b) => {
+    // Low octagonal ring of brick walls and posts around a tall two-tier donjon.
+    const pts = Array.from({ length: 8 }, (_, k) => { const a = (k + 0.5) * Math.PI / 4; return [2.3 * Math.sin(a), 0.3 - 1.75 * Math.cos(a), { T: 0.5, courses: 4, roof: "wedge" }]; });
+    chain(b, pts, { closed: true, walls: { courses: 3 } });
+    donjon(b, 0, 0.3, { tiers: [{ T: 1.4, courses: 7 }, { T: 1.0, courses: 5 }], crown: true });
+  });
+  addLevel(4, "Neon Pylons", "Moderate", { tag: "A fort and a far pylon. Don't just aim down the middle.", neon: "magenta", shots: 6, threshold: 0.85, stars: [3, 4, 6], pull: 0.3 }, (b) => {
+    // A square fort on the left, a long wall out to a tall pylon tower on the right.
+    fortress(b, { sides: 4, R: 1.35, cx: -1.4, cz: 0.4, wide: 1, squash: 1, towers: { courses: 6, roof: "core" }, walls: { courses: 5 }, keep: { courses: 6, T: 1.0 } });
+    chain(b, [[-0.45, 1.35, { skip: true }], [2.3, -0.5, { T: 1.0, courses: 12, roof: "core", merlons: true }]], { walls: { courses: 4 } });
+  });
+  addLevel(5, "Relay Array", "Moderate", { tag: "A bridge of relay cores. Knock out a pier.", neon: "magenta", shots: 7, threshold: 0.85, stars: [4, 6, 7], pull: 0.4, el: 6 }, (b) => {
+    // Two brick piers carry a high deck with a gallery and three cores; a low wall behind.
+    bridge(b, -1.9, 1.9, 0.6, { courses: 8, gallery: 2, cores: 3, merlons: true });
+    chain(b, [[-2.2, -1.0, { T: 0.7, courses: 5 }], [0, -1.6, { T: 0.8, courses: 7, roof: "core" }], [2.2, -1.0, { T: 0.7, courses: 5 }]], { walls: { courses: 4 } });
+  });
+  addLevel(6, "Jade Steps", "Moderate", { tag: "A stepped pyramid. Peel it from the top.", neon: "lime", armor: true, shots: 6, threshold: 0.9, tough: 0.6, stars: [3, 4, 6], pull: 0.5, el: 8 }, (b) => {
+    terraces(b, 0, 0.2, { rings: [{ T: 3.2, courses: 2 }, { T: 2.4, courses: 4 }, { T: 1.6, courses: 6 }, { T: 0.8, courses: 9, w: 0.3 }], crown: true, n: "lime" });
+  });
+  addLevel(7, "Arc Causeway", "Hard", { tag: "Long and narrow. The keep hides at the far end.", neon: "lime", armor: true, shots: 5, threshold: 0.9, tough: 0.7, stars: [3, 4, 5], pull: 0.5, el: 8 }, (b) => {
+    // A gatehouse in front, twin walls running straight back, a tall keep at the far end.
+    chain(b, [[-1.0, 1.9, { courses: 7, merlons: true }], [1.0, 1.9, { courses: 7, merlons: true }]], { walls: { courses: 5 }, wall: () => ({ gate: true }), yaw: 0 });
+    for (const x of [-1.0, 1.0]) chain(b, [[x, 1.9, { skip: true, T: 0.8 }], [x, 0.3, { courses: 6 }], [x, -1.4, { courses: 8, roof: "core" }]], { walls: { courses: 5 }, yaw: 0 });
+    keep(b, 0, -0.7, { T: 0.8, courses: 12, crown: true, n: "magenta" });
+  });
+  addLevel(8, "Sentinel Wall", "Hard", { tag: "A towering front wall. Arc over it.", neon: "amber", armor: true, shots: 8, threshold: 0.84, stars: [4, 6, 8], pull: 0.5, el: 12 }, (b) => {
+    wall(b, 0, 2.75, 3.6);
+    // Very tall front curtain between two towers; the keep and back towers hide behind it.
+    chain(b, [[-2.0, 1.2, { courses: 10, merlons: true }], [2.0, 1.2, { courses: 10, merlons: true }]], { walls: { courses: 9 }, yaw: 0 });
+    chain(b, [[-1.6, -1.0, { courses: 6 }], [1.6, -1.0, { courses: 6 }]], { walls: { courses: 3 }, yaw: 0 });
+    keep(b, 0, -0.1, { T: 1.2, courses: 8, crown: true });
+  });
+  addLevel(9, "Cryo Spires", "Hard", { tag: "A forest of needles in low gravity. Start the dominoes.", neon: "amber", armor: true, shots: 8, threshold: 0.9, stars: [4, 6, 8], pull: 0.6, gravity: -8.5, el: 8 }, (b) => {
+    // Seven thin spires on an arc, close enough that one falling knocks the next.
+    [[-2.4, 0.4, 8], [-1.6, -0.2, 10], [-0.8, -0.6, 12], [0, -0.75, 13], [0.8, -0.6, 12], [1.6, -0.2, 10], [2.4, 0.4, 8]].forEach(([x, z, c], i) =>
+      turret(b, x, z, 0, { T: 0.65, courses: c, roof: "spire", n: i % 2 ? "lime" : null }));
+    chain(b, [[-1.0, 1.4, { T: 0.6, courses: 5 }], [1.0, 1.4, { T: 0.6, courses: 5 }]], { walls: { courses: 3 }, wall: () => ({ gate: true }), yaw: 0 });
+  });
+  addLevel(10, "Reactor Ring", "Expert", { tag: "Six reactor towers ring a giant core.", neon: "red", armor: true, shots: 9, threshold: 0.9, tough: 0.65, stars: [5, 7, 9], pull: 0.7, el: 9 }, (b) => {
+    fortress(b, { sides: 6, R: 2.0, towers: { courses: 9, roof: "core", merlons: true, n: "amber" }, walls: { courses: 4 }, keep: null });
+    donjon(b, 0, 0.3, { tiers: [{ T: 1.5, courses: 6, trim: true }, { T: 1.1, courses: 6 }], crown: true });
   });
 
-  return [
-    { id: 1, name: "Lunar Gateway", tag: "Topple the gate and both pylons.", diff: "Easy", gravity: -9.5, shots: 5, threshold: 0.6, stars: [2, 3, 5], origin: [0, 0, -3.4], pull: 0, el: 5, blocks: l1.blocks },
-    ...L,
-  ];
+  // ---- Mars (levels 11-20). From 14 on, many towers are log cribs. ----
+  addLevel(11, "Twin Bastions", "Expert", { tag: "An arrowhead fort. Break the point, then the flanks.", neon: "red", armor: true, shots: 9, threshold: 0.9, tough: 0.7, stars: [5, 7, 9], pull: 0.7, el: 10 }, (b) => {
+    wall(b, -2.3, 2.6, 1.4); wall(b, 2.3, 2.6, 1.4);
+    // A kite: point toward the cannon, two great bastions on the flanks, a keep inside.
+    chain(b, [[0, 1.9, { courses: 9, T: 0.9, roof: "core", merlons: true }], [2.3, 0.2, { T: 1.1, courses: 8, merlons: true, n: "amber" }], [1.0, -1.5, { courses: 6 }], [-1.0, -1.5, { courses: 6 }], [-2.3, 0.2, { T: 1.1, courses: 8, merlons: true, n: "amber" }]], { closed: true, walls: { courses: 6 } });
+    keep(b, 0, 0.1, { T: 1.0, courses: 8, crown: true, n: "magenta" });
+  });
+  addLevel(12, "Prism Keep", "Expert", { tag: "One colossal keep. Hit it low and topple it.", neon: "violet", armor: true, shots: 11, threshold: 0.78, stars: [7, 9, 11], pull: 1.2, el: 8 }, (b) => {
+    wall(b, 0, 2.75, 2.4);
+    donjon(b, 0, -0.1, { tiers: [{ T: 2.0, courses: 6, trim: true }, { T: 1.6, courses: 5, trim: true }, { T: 1.1, courses: 3 }], crown: true });
+    chain(b, [[-2.0, 1.4, { T: 0.6, courses: 4 }], [2.0, 1.4, { T: 0.6, courses: 4 }]], { walls: { courses: 2 }, yaw: 0 });
+  });
+  addLevel(13, "Crown of the Void", "Master", { tag: "Walls within walls. Every color.", neon: "violet", armor: true, shots: 11, threshold: 0.76, stars: [7, 9, 11], pull: 0.9, el: 11, gravity: -9 }, (b) => {
+    wall(b, -2.1, 2.85, 1.8); wall(b, 2.1, 2.85, 1.8); wall(b, 0, 2.85, 1.2);
+    // Low outer pentagon; inside it a high square inner ward with four spires around the keep.
+    fortress(b, { towers: { courses: 5, roof: "core" }, tower: (k) => ({ n: ["cyan", "magenta", "lime", "amber", "red"][k] }), walls: { courses: 3 }, keep: null });
+    chain(b, [[-0.7, -0.25, { T: 0.6, courses: 10, roof: "spire" }], [0.7, -0.25, { T: 0.6, courses: 10, roof: "spire" }], [0.7, 1.0, { T: 0.6, courses: 10, roof: "spire" }], [-0.7, 1.0, { T: 0.6, courses: 10, roof: "spire" }]], { closed: true, walls: { courses: 6, th: 0.3 }, yaw: 0 });
+    keep(b, 0, 0.38, { T: 0.5, courses: 13, crown: true });
+  });
+  const mars = { gravity: -9.5 }, log = { log: true, h: 0.27 };
+  addLevel(14, "Rust Towers", "Expert", { ...mars, tag: "A zigzag skyline of log towers. Each one stands alone.", neon: "amber", armor: true, shots: 9, threshold: 0.9, tough: 0.9, stars: [5, 7, 9], pull: 0.6, el: 9 }, (b) => {
+    wall(b, -1.9, 2.8, 1.8); wall(b, 1.9, 2.8, 1.8, { n: "amber" });
+    chain(b, [[-2.5, 0.8, { ...log, courses: 7 }], [-1.25, -0.6, { ...log, courses: 12, roof: "core" }], [0, 0.9, { ...log, courses: 6 }], [1.25, -0.8, { ...log, courses: 12, roof: "spire" }], [2.5, 0.6, { ...log, courses: 8, roof: "core" }]], { walls: { courses: 4 }, yaw: 0 });
+  });
+  addLevel(15, "Valles Span", "Expert", { ...mars, tag: "A canyon bridge. The shields guard the piers, not the deck.", neon: "amber", armor: true, shots: 8, threshold: 0.9, tough: 0.65, stars: [4, 6, 8], pull: 0.7, el: 10 }, (b) => {
+    wall(b, -1.5, 2.6, 1.2); wall(b, 1.5, 2.6, 1.2);
+    bridge(b, -1.5, 1.5, 0.7, { log: true, courses: 10, gallery: 3, cores: 3, roof: "spire" });
+    chain(b, [[-1.5, 0.7, { ...log, skip: true, T: 0.9 }], [-2.5, -0.6, { ...log, courses: 9, roof: "core" }]], { walls: { courses: 5 } });
+    chain(b, [[1.5, 0.7, { ...log, skip: true, T: 0.9 }], [2.5, -0.6, { ...log, courses: 9, roof: "core" }]], { walls: { courses: 5 } });
+    keep(b, 0, -1.1, { T: 1.0, courses: 7 });
+  });
+  addLevel(16, "Olympus Steps", "Expert", { ...mars, tag: "A great stepped mound crowned by a log tower.", neon: "red", armor: true, shots: 10, threshold: 0.66, stars: [6, 8, 10], pull: 0.8, el: 9 }, (b) => {
+    wall(b, 0, 2.75, 1.8, { n: "amber" });
+    terraces(b, 0, 0.0, { rings: [{ T: 3.4, courses: 2 }, { T: 2.5, courses: 4 }, { T: 1.6, courses: 7 }, { T: 0.8, courses: 11, w: 0.3 }], crown: true, n: "amber" });
+  });
+  addLevel(17, "Red Citadel", "Master", { ...mars, tag: "Two rings of walls. Breach the outer to reach the inner.", neon: "red", armor: true, shots: 11, threshold: 0.88, stars: [7, 9, 11], pull: 0.9, el: 11 }, (b) => {
+    wall(b, -2.1, 2.85, 1.8); wall(b, 0, 2.85, 1.0, { n: "amber" }); wall(b, 2.1, 2.85, 1.8);
+    fortress(b, { sides: 6, R: 2.0, towers: { ...log, courses: 6, roof: "core" }, walls: { courses: 4 }, keep: null });
+    chain(b, [[-0.65, -0.28, { T: 0.6, courses: 9 }], [0.65, -0.28, { T: 0.6, courses: 9 }], [0.65, 0.95, { T: 0.6, courses: 9 }], [-0.65, 0.95, { T: 0.6, courses: 9 }]], { closed: true, walls: { courses: 7, th: 0.3 }, yaw: 0 });
+    keep(b, 0, 0.34, { T: 0.44, courses: 14, crown: true, n: "amber" });
+  });
+  addLevel(18, "Phobos Array", "Master", { ...mars, tag: "Low walls left, a tower cluster right behind the shields.", neon: "red", armor: true, shots: 10, threshold: 0.92, stars: [6, 8, 10], pull: 0.8, el: 10 }, (b) => {
+    wall(b, 1.6, 2.7, 2.4, { n: "amber" });
+    // Lopsided: a low walled yard on the left, three tall log towers clustered on the right.
+    chain(b, [[-2.5, 1.2, { courses: 4 }], [-2.5, -0.8, { courses: 4 }], [-0.6, -1.3, { courses: 5 }]], { walls: { courses: 3 }, yaw: 0 });
+    chain(b, [[-2.5, 1.2, { skip: true }], [-0.4, 1.4, { courses: 5 }]], { walls: { courses: 3 }, yaw: 0 });
+    chain(b, [[1.0, 0.9, { ...log, courses: 11, roof: "spire", n: "amber" }], [2.4, 0.4, { ...log, courses: 12, roof: "core" }], [1.6, -0.9, { ...log, courses: 14, roof: "spire", n: "amber" }]], { closed: true, walls: { courses: 6 }, yaw: 0 });
+    chain(b, [[-0.4, 1.4, { skip: true }], [1.0, 0.9, { ...log, skip: true }]], { walls: { courses: 4 }, yaw: 0 });
+    keep(b, -1.5, 0.2, { T: 0.9, courses: 6 });
+  });
+  addLevel(19, "Dust Devil", "Master", { ...mars, tag: "Walls spin out from the core like a whirlwind.", neon: "amber", armor: true, shots: 11, threshold: 0.9, tough: 0.65, stars: [6, 8, 11], pull: 0.8, el: 10 }, (b) => {
+    wall(b, -1.3, 2.85, 1.6, { n: "amber" }); wall(b, 1.3, 2.85, 1.6, { n: "amber" });
+    // Six arms: each runs from a tower near the core out to a tower on the rim, swept round.
+    for (let k = 0; k < 6; k++) {
+      const a0 = k * Math.PI / 3, a1 = a0 + 0.45, p0 = [1.2 * Math.sin(a0), 0.3 - 1.0 * Math.cos(a0)], p1 = [2.5 * Math.sin(a1), 0.3 - 1.65 * Math.cos(a1)];
+      chain(b, [[p0[0], p0[1], { T: 0.6, courses: 6, roof: "wedge" }], [p1[0], p1[1], { ...log, T: 0.8, courses: 9, roof: "core", n: "red" }]], { walls: { courses: 5, th: 0.34 }, yaw: 0 });
+    }
+    keep(b, 0, 0.3, { T: 0.8, courses: 12, crown: true, n: "red" });
+  });
+  addLevel(20, "Crown of Mars", "Master", { ...mars, tag: "Mars's last stand: a citadel on a stepped mound.", neon: "red", armor: true, shots: 12, threshold: 0.9, stars: [8, 10, 12], pull: 0.9, el: 11 }, (b) => {
+    wall(b, -2.1, 2.85, 1.8); wall(b, 0, 2.85, 1.0, { n: "amber" }); wall(b, 2.1, 2.85, 1.8);
+    fortress(b, { towers: { ...log, courses: 9, roof: "core", merlons: true }, tower: (k) => ({ n: k % 2 ? "amber" : "red" }), walls: { courses: 6 }, keep: null });
+    donjon(b, 0, 0.35, { tiers: [{ T: 1.75, courses: 3, trim: true }, { T: 1.4, courses: 5, trim: true }, { T: 1.0, courses: 6 }], crown: true, n: "amber" });
+  });
+
+  return L;
 })();
 const starsFor = (shots) => (shots <= level.stars[0] ? 3 : shots <= level.stars[1] ? 2 : 1);
 
@@ -797,6 +912,8 @@ function blockMaterial(kind, target, neon) {
   // Structural pieces have no glow; only energy cores emit (build sheet 2.0 §3.3).
   const P = {
     standard: ["#4d525e", "#808c9e", "#292b36", 1, 0.6, 0.42],
+    // Masonry brick (build 6): small, dense, slightly warmer stone-gray.
+    brick: ["#5a5a63", "#8e8c99", "#2e2c36", 11, 0.35, 0.6],
     beam: ["#3d424f", "#9ea8b8", "#1f212b", 5, 0.8, 0.3],
     column: ["#5c5c66", "#9494a3", "#33333d", 6, 0.5, 0.5],
     heavy: ["#1f1f26", "#474557", "#0d0d12", 2, 0.8, 0.35],
@@ -1276,7 +1393,7 @@ function blockShape(spec) {
 const blockVolume = (spec) => spec.s[0] * spec.s[1] * spec.s[2] * (spec.k === "wedge" ? 0.5 : 1);
 // Load-bearing columns are denser so stacks never sit heavy-on-light (mirrors BlockKind.densityMultiplier).
 // reinforced (build 4): dense armored block with neon trim; resists impacts and toppling.
-const DENSITY = { standard: 1, beam: 0.75, column: 2.5, heavy: 1, wedge: 0.8, energy: 1.2, reinforced: 5, barrier: 1 };
+const DENSITY = { brick: 15, standard: 1, beam: 0.75, column: 2.5, heavy: 1, wedge: 0.8, energy: 1.2, reinforced: 5, barrier: 1 };
 const blockMass = (spec) => Math.max(0.12, (spec.k === "heavy" ? TUNE.heavyMass : TUNE.stdMass) * DENSITY[spec.k] * blockVolume(spec) / 0.512);
 
 function clearLevel() {
@@ -1298,9 +1415,11 @@ function loadLevel(i) {
     const mesh = new THREE.Mesh(blockGeometry(spec), blockMaterial(spec.k, spec.t, spec.n));
     mesh.castShadow = mesh.receiveShadow = true;
     // Barriers (shield walls) are fixed in place: they block shots but never fall or count.
-    const body = spec.k === "barrier" ? new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, shape: blockShape(spec) }) : new CANNON.Body({ mass: blockMass(spec), shape: blockShape(spec) });
+    // Foundations (heavy non-targets, build 6) are anchored like shield walls (BlockSpec.isStatic).
+    const body = spec.k === "barrier" || (spec.k === "heavy" && !spec.t) ? new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, shape: blockShape(spec) }) : new CANNON.Body({ mass: blockMass(spec), shape: blockShape(spec) });
     body.position.set(ox + spec.c[0], oy + spec.c[1], oz + spec.c[2]);
     if (spec.yaw) body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), spec.yaw);
+    body.aabbNeedsUpdate = true; // static bodies never refresh their bounds on their own
     body.linearDamping = body.angularDamping = TUNE.stab;
     body.sleepSpeedLimit = 0.08; body.sleepTimeLimit = 0.6;
     const b = { mesh, body, spec, start: body.position.clone(), up0: body.quaternion.vmult(new CANNON.Vec3(0, 1, 0)), removed: false, displaced: false, gone: false, trail: false };
@@ -1372,7 +1491,8 @@ function processContacts() {
       // Supplemental destruction impulse: per-orb cooldown and cap.
       if (c.orb.supp < RULES.maxSupp && simTime - c.orb.lastSupp >= RULES.suppCooldown) {
         // High-energy impact: second hit of the same orb carries half the energy.
-        const energy = clamp(c.vel.length() / TUNE.launch, 0.3, 1.2) * (c.orb.supp === 0 ? 1 : 0.5);
+        // Level toughness (LevelDefinition.impactScale): tough castles absorb part of each blast.
+        const energy = clamp(c.vel.length() / TUNE.launch, 0.3, 1.2) * (c.orb.supp === 0 ? 1 : 0.5) * (level.tough || 1);
         c.orb.supp++; c.orb.lastSupp = simTime; suppThisShot++;
         const inDir = c.vel.length() > 1 ? new THREE.Vector3(c.vel.x, c.vel.y, c.vel.z).normalize() : c.orb.dir.clone();
         highEnergyImpact(at, inDir, energy, c.other);
@@ -1679,6 +1799,9 @@ window.__cd = { preset: (k) => { presetKey = k; renderHUD(); },
   rayGrid: () => { const rows = []; for (let z = -6; z <= 4.01; z += 0.5) { let row = z.toFixed(1).padStart(5) + ' '; for (let x = -4; x <= 4.01; x += 0.5) { const r = new CANNON.RaycastResult(); world.raycastClosest(new CANNON.Vec3(x, 3, z), new CANNON.Vec3(x, -3, z), { collisionFilterMask: -1, skipBackfaces: true }, r); row += r.hasHit && r.body.mass === 0 ? '#' : '.'; } rows.push(row); } return rows.join('\n'); },
   moved: () => blocks.filter((b) => b.displaced).map((b) => b.spec.k + '@' + b.spec.c.map((v) => v.toFixed(2)).join(',') + '->' + [b.body.position.x, b.body.position.y - level.origin[1], b.body.position.z - level.origin[2]].map((v) => v.toFixed(2)).join(',')),
   release: () => { for (const b of blocks) { b.body.linearDamping = TUNE.linDamp; b.body.angularDamping = TUNE.angDamp; b.body.wakeUp(); } stabilized = false; },
+  // Largest distance any piece has moved from its start (stability checks).
+  drifts: (n = 5) => blocks.map((b) => [b.gone ? 99 : b.body.position.distanceTo(b.start), b.spec.k + '@' + b.spec.c.map((v) => v.toFixed(2)).join(',') + (b.body.mass ? '' : ' static')]).sort((p, q) => q[0] - p[0]).slice(0, n).map(([d, k]) => d.toFixed(3) + ' ' + k).join(' | '),
+  drift: () => blocks.reduce((m, b) => Math.max(m, b.gone ? 99 : b.body.position.distanceTo(b.start)), 0),
   levelInfo: () => ({ name: level.name, shots: level.shots, threshold: level.threshold, targets: targetCount() }),
   run: (secs, untilAiming) => { turbo = true; for (let i = 0; i < secs * 60; i++) { stepSim(1 / 60); if (untilAiming && phase !== "resolving") break; } turbo = false; return phase; },
   // Aim at a world point: yaw toward it, then solve the ballistic elevation (low arc).
