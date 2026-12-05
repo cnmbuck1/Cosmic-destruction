@@ -1,0 +1,6 @@
+level 9 idle 8 s: shots 0 progress 0% destroyed 0/113 void 0 score 0 phase aiming
+level 13 idle 8 s: shots 0 progress 0% destroyed 0/226 void 0 score 0 phase aiming
+level 14 idle 8 s: shots 0 progress 0% destroyed 0/129 void 0 score 0 phase aiming
+level 14 idle 8 s: shots 0 progress 0% destroyed 0/129 void 0 score 0 phase aiming
+level 17 idle 8 s: shots 0 progress 0% destroyed 0/238 void 0 score 0 phase aiming
+level 19 idle 8 s: shots 0 progress 0% destroyed 0/230 void 0 score 0 phase aiming

@@ -1,0 +1,6 @@
+level 1 Lunar Gateway
+shot 1 target (0.00, 0.60, -1.50) yaw 0.0 el -1.0
+  after: shots 1 progress 62% destroyed 111/180 void 51 score 18750 phase aiming
+shot 2 target (-1.06, 0.80, -1.50) yaw -11.9 el 1.4
+  after: shots 2 progress 81% destroyed 146/180 void 104 score 30200 phase won(stars: 3, shotsUsed: 2)
+final: shots 2 progress 81% destroyed 146/180 void 105 score 30350 phase won(stars: 3, shotsUsed: 2)
