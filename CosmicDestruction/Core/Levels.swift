@@ -219,7 +219,7 @@ enum Levels {
         gravity: -9.5,
         maxShots: 5,
         victoryThreshold: 0.75,
-        starShotThresholds: [2, 3, 5],
+        starShotThresholds: [3, 4, 5],
         structureOrigin: [0, 0, -3],
         blocks: blocks1,
         cameraPullBack: 0,
@@ -229,7 +229,7 @@ enum Levels {
 
     // MARK: Level 2 — Twin Spires
 
-    /// Most of it is up high. Aim for the spires. 82 pieces (78 targets), 6 shots, 75% to win.
+    /// Most of it is up high. Aim for the spires. 74 pieces (70 targets), 6 shots, 75% to win.
     private static let blocks2: [BlockSpec] = [
         b(.heavy, [-1.8, 0.104, 0.2], [0.8, 0.2, 0.8], target: false),
         b(.brick, [-1.8, 0.358, 0.2], [0.7, 0.3, 0.7]),
@@ -244,11 +244,7 @@ enum Levels {
         b(.brick, [-1.8, 3.094, 0.2], [0.7, 0.3, 0.7]),
         b(.brick, [-1.8, 3.398, 0.2], [0.7, 0.3, 0.7]),
         b(.standard, [-1.8, 3.642, 0.2], [0.82, 0.18, 0.82]),
-        b(.brick, [-2.12, 3.826, -0.12], [0.18, 0.18, 0.18]),
-        b(.brick, [-1.48, 3.826, -0.12], [0.18, 0.18, 0.18]),
-        b(.brick, [-2.12, 3.826, 0.52], [0.18, 0.18, 0.18]),
-        b(.brick, [-1.48, 3.826, 0.52], [0.18, 0.18, 0.18]),
-        b(.wedge, [-1.8, 4.161, 0.2], [0.4, 0.85, 0.4]),
+        b(.wedge, [-1.8, 4.161, 0.2], [0.48, 0.85, 0.48]),
         b(.heavy, [1.8, 0.104, 0.2], [0.8, 0.2, 0.8], target: false),
         b(.brick, [1.8, 0.358, 0.2], [0.7, 0.3, 0.7]),
         b(.brick, [1.8, 0.662, 0.2], [0.7, 0.3, 0.7]),
@@ -262,11 +258,7 @@ enum Levels {
         b(.brick, [1.8, 3.094, 0.2], [0.7, 0.3, 0.7]),
         b(.brick, [1.8, 3.398, 0.2], [0.7, 0.3, 0.7]),
         b(.standard, [1.8, 3.642, 0.2], [0.82, 0.18, 0.82]),
-        b(.brick, [1.48, 3.826, -0.12], [0.18, 0.18, 0.18]),
-        b(.brick, [2.12, 3.826, -0.12], [0.18, 0.18, 0.18]),
-        b(.brick, [1.48, 3.826, 0.52], [0.18, 0.18, 0.18]),
-        b(.brick, [2.12, 3.826, 0.52], [0.18, 0.18, 0.18]),
-        b(.wedge, [1.8, 4.161, 0.2], [0.4, 0.85, 0.4]),
+        b(.wedge, [1.8, 4.161, 0.2], [0.48, 0.85, 0.48]),
         b(.heavy, [0, 0.104, 0.2], [2.322, 0.2, 0.48], target: false),
         b(.brick, [-0.9312, 0.333, 0.2], [0.4596, 0.25, 0.4]),
         b(.brick, [-0.4656, 0.333, 0.2], [0.4596, 0.25, 0.4]),
@@ -1788,7 +1780,7 @@ enum Levels {
 
     // MARK: Level 10 — Reactor Ring
 
-    /// Six reactor towers ring a giant core. 288 pieces (275 targets), 8 shots, 90% to win.
+    /// Six reactor towers ring a giant core. 288 pieces (275 targets), 9 shots, 90% to win.
     private static let blocks10: [BlockSpec] = [
         b(.heavy, [1.2, 0.104, -1.1722], [0.9, 0.2, 0.9], target: false, yaw: 0.8869),
         b(.brick, [1.0438, 0.358, -1.2996], [0.8, 0.3, 0.397], yaw: 0.8869),
@@ -2086,9 +2078,9 @@ enum Levels {
         tagline: "Six reactor towers ring a giant core.",
         difficulty: "Expert",
         gravity: -9.5,
-        maxShots: 8,
+        maxShots: 9,
         victoryThreshold: 0.9,
-        starShotThresholds: [5, 6, 8],
+        starShotThresholds: [5, 7, 9],
         structureOrigin: [0, 0, -3],
         blocks: blocks10,
         cameraPullBack: 0.7,
@@ -2098,7 +2090,7 @@ enum Levels {
 
     // MARK: Level 11 — Twin Bastions
 
-    /// An arrowhead fort. Break the point, then the flanks. 219 pieces (206 targets), 8 shots, 90% to win.
+    /// An arrowhead fort. Break the point, then the flanks. 219 pieces (206 targets), 9 shots, 90% to win.
     private static let blocks11: [BlockSpec] = [
         b(.barrier, [-2.3, 0.304, 2.6], [1.212, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [2.3, 0.304, 2.6], [1.212, 0.6, 0.5], target: false, neon: .red),
@@ -2327,9 +2319,9 @@ enum Levels {
         tagline: "An arrowhead fort. Break the point, then the flanks.",
         difficulty: "Expert",
         gravity: -9.5,
-        maxShots: 8,
+        maxShots: 9,
         victoryThreshold: 0.9,
-        starShotThresholds: [4, 6, 8],
+        starShotThresholds: [5, 7, 9],
         structureOrigin: [0, 0, -3],
         blocks: blocks11,
         cameraPullBack: 0.7,
@@ -2532,7 +2524,7 @@ enum Levels {
 
     // MARK: Level 13 — Crown of the Void
 
-    /// Walls within walls. Every color. 244 pieces (226 targets), 11 shots, 80% to win.
+    /// Walls within walls. Every color. 244 pieces (226 targets), 11 shots, 76% to win.
     private static let blocks13: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
@@ -2787,7 +2779,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9,
         maxShots: 11,
-        victoryThreshold: 0.8,
+        victoryThreshold: 0.76,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks13,
@@ -2798,7 +2790,7 @@ enum Levels {
 
     // MARK: Level 14 — Rust Towers
 
-    /// A zigzag skyline of log towers. Each one stands alone. 140 pieces (129 targets), 8 shots, 90% to win.
+    /// A zigzag skyline of log towers. Each one stands alone. 140 pieces (129 targets), 9 shots, 90% to win.
     private static let blocks14: [BlockSpec] = [
         b(.barrier, [-1.9, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [1.9, 0.304, 2.8], [1.818, 0.6, 0.5], target: false, neon: .amber),
@@ -2948,9 +2940,9 @@ enum Levels {
         tagline: "A zigzag skyline of log towers. Each one stands alone.",
         difficulty: "Expert",
         gravity: -9.5,
-        maxShots: 8,
+        maxShots: 9,
         victoryThreshold: 0.9,
-        starShotThresholds: [5, 6, 8],
+        starShotThresholds: [5, 7, 9],
         structureOrigin: [0, 0, -3],
         blocks: blocks14,
         cameraPullBack: 0.6,
@@ -2960,7 +2952,7 @@ enum Levels {
 
     // MARK: Level 15 — Valles Span
 
-    /// A canyon bridge. The shields guard the piers, not the deck. 149 pieces (142 targets), 7 shots, 90% to win.
+    /// A canyon bridge. The shields guard the piers, not the deck. 149 pieces (142 targets), 8 shots, 90% to win.
     private static let blocks15: [BlockSpec] = [
         b(.barrier, [-1.5, 0.304, 2.6], [1.212, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [1.5, 0.304, 2.6], [1.212, 0.6, 0.5], target: false, neon: .red),
@@ -3119,9 +3111,9 @@ enum Levels {
         tagline: "A canyon bridge. The shields guard the piers, not the deck.",
         difficulty: "Expert",
         gravity: -9.5,
-        maxShots: 7,
+        maxShots: 8,
         victoryThreshold: 0.9,
-        starShotThresholds: [4, 5, 7],
+        starShotThresholds: [4, 6, 8],
         structureOrigin: [0, 0, -3],
         blocks: blocks15,
         cameraPullBack: 0.7,
@@ -3131,7 +3123,7 @@ enum Levels {
 
     // MARK: Level 16 — Olympus Steps
 
-    /// A great stepped mound crowned by a log tower. 274 pieces (260 targets), 10 shots, 72% to win.
+    /// A great stepped mound crowned by a log tower. 274 pieces (260 targets), 10 shots, 66% to win.
     private static let blocks16: [BlockSpec] = [
         b(.barrier, [0, 0.304, 2.75], [1.818, 0.6, 0.5], target: false, neon: .amber),
         b(.heavy, [0, 0.104, -1.53], [3.394, 0.2, 0.334], target: false),
@@ -3416,7 +3408,7 @@ enum Levels {
         difficulty: "Expert",
         gravity: -9.5,
         maxShots: 10,
-        victoryThreshold: 0.72,
+        victoryThreshold: 0.66,
         starShotThresholds: [6, 8, 10],
         structureOrigin: [0, 0, -3],
         blocks: blocks16,
@@ -3427,7 +3419,7 @@ enum Levels {
 
     // MARK: Level 17 — Red Citadel
 
-    /// Two rings of walls. Breach the outer to reach the inner. 258 pieces (238 targets), 11 shots, 92% to win.
+    /// Two rings of walls. Breach the outer to reach the inner. 258 pieces (238 targets), 11 shots, 88% to win.
     private static let blocks17: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [0, 0.304, 2.85], [1.212, 0.6, 0.5], target: false, neon: .amber),
@@ -3696,7 +3688,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 11,
-        victoryThreshold: 0.92,
+        victoryThreshold: 0.88,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks17,

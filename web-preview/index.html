@@ -439,12 +439,12 @@ const LEVELS = (() => {
 
   // Each level is one castle with its own shape and its own way to crack it.
   // ---- The Moon (levels 1-10) ----
-  addLevel(1, "Lunar Gateway", "Easy", { tag: "Blast through the gate to reach the keep.", shots: 5, threshold: 0.75, stars: [2, 3, 5], el: 5 }, (b) => {
+  addLevel(1, "Lunar Gateway", "Easy", { tag: "Blast through the gate to reach the keep.", shots: 5, threshold: 0.75, stars: [3, 4, 5], el: 5 }, (b) => {
     fortress(b, { towers: { courses: 5 }, walls: { courses: 4 }, gate: true, keep: { courses: 5 } });
   });
   addLevel(2, "Twin Spires", "Easy", { tag: "Most of it is up high. Aim for the spires.", shots: 6, threshold: 0.75, stars: [3, 4, 6], el: 9 }, (b) => {
     // Two slender spires hold most of the bricks; a low gatehouse wall joins them.
-    for (const x of [-1.8, 1.8]) turret(b, x, 0.2, 0, { T: 0.7, courses: 11, roof: "spire", merlons: true });
+    for (const x of [-1.8, 1.8]) turret(b, x, 0.2, 0, { T: 0.7, courses: 11, roof: "spire" });
     chain(b, [[-1.8, 0.2, { T: 0.7, skip: true }], [1.8, 0.2, { T: 0.7, skip: true }]], { walls: { courses: 3 }, yaw: 0 });
     keep(b, 0, -1.0, { courses: 4, T: 1.0 });
   });
@@ -486,13 +486,13 @@ const LEVELS = (() => {
       turret(b, x, z, 0, { T: 0.65, courses: c, roof: "spire", n: i % 2 ? "lime" : null }));
     chain(b, [[-1.0, 1.4, { T: 0.6, courses: 5 }], [1.0, 1.4, { T: 0.6, courses: 5 }]], { walls: { courses: 3 }, wall: () => ({ gate: true }), yaw: 0 });
   });
-  addLevel(10, "Reactor Ring", "Expert", { tag: "Six reactor towers ring a giant core.", neon: "red", armor: true, shots: 8, threshold: 0.9, tough: 0.65, stars: [5, 6, 8], pull: 0.7, el: 9 }, (b) => {
+  addLevel(10, "Reactor Ring", "Expert", { tag: "Six reactor towers ring a giant core.", neon: "red", armor: true, shots: 9, threshold: 0.9, tough: 0.65, stars: [5, 7, 9], pull: 0.7, el: 9 }, (b) => {
     fortress(b, { sides: 6, R: 2.0, towers: { courses: 9, roof: "core", merlons: true, n: "amber" }, walls: { courses: 4 }, keep: null });
     donjon(b, 0, 0.3, { tiers: [{ T: 1.5, courses: 6, trim: true }, { T: 1.1, courses: 6 }], crown: true });
   });
 
   // ---- Mars (levels 11-20). From 14 on, many towers are log cribs. ----
-  addLevel(11, "Twin Bastions", "Expert", { tag: "An arrowhead fort. Break the point, then the flanks.", neon: "red", armor: true, shots: 8, threshold: 0.9, tough: 0.7, stars: [4, 6, 8], pull: 0.7, el: 10 }, (b) => {
+  addLevel(11, "Twin Bastions", "Expert", { tag: "An arrowhead fort. Break the point, then the flanks.", neon: "red", armor: true, shots: 9, threshold: 0.9, tough: 0.7, stars: [5, 7, 9], pull: 0.7, el: 10 }, (b) => {
     wall(b, -2.3, 2.6, 1.4); wall(b, 2.3, 2.6, 1.4);
     // A kite: point toward the cannon, two great bastions on the flanks, a keep inside.
     chain(b, [[0, 1.9, { courses: 9, T: 0.9, roof: "core", merlons: true }], [2.3, 0.2, { T: 1.1, courses: 8, merlons: true, n: "amber" }], [1.0, -1.5, { courses: 6 }], [-1.0, -1.5, { courses: 6 }], [-2.3, 0.2, { T: 1.1, courses: 8, merlons: true, n: "amber" }]], { closed: true, walls: { courses: 6 } });
@@ -503,7 +503,7 @@ const LEVELS = (() => {
     donjon(b, 0, -0.1, { tiers: [{ T: 2.0, courses: 6, trim: true }, { T: 1.6, courses: 5, trim: true }, { T: 1.1, courses: 3 }], crown: true });
     chain(b, [[-2.0, 1.4, { T: 0.6, courses: 4 }], [2.0, 1.4, { T: 0.6, courses: 4 }]], { walls: { courses: 2 }, yaw: 0 });
   });
-  addLevel(13, "Crown of the Void", "Master", { tag: "Walls within walls. Every color.", neon: "violet", armor: true, shots: 11, threshold: 0.8, stars: [7, 9, 11], pull: 0.9, el: 11, gravity: -9 }, (b) => {
+  addLevel(13, "Crown of the Void", "Master", { tag: "Walls within walls. Every color.", neon: "violet", armor: true, shots: 11, threshold: 0.76, stars: [7, 9, 11], pull: 0.9, el: 11, gravity: -9 }, (b) => {
     wall(b, -2.1, 2.85, 1.8); wall(b, 2.1, 2.85, 1.8); wall(b, 0, 2.85, 1.2);
     // Low outer pentagon; inside it a high square inner ward with four spires around the keep.
     fortress(b, { towers: { courses: 5, roof: "core" }, tower: (k) => ({ n: ["cyan", "magenta", "lime", "amber", "red"][k] }), walls: { courses: 3 }, keep: null });
@@ -511,22 +511,22 @@ const LEVELS = (() => {
     keep(b, 0, 0.38, { T: 0.5, courses: 13, crown: true });
   });
   const mars = { gravity: -9.5 }, log = { log: true, h: 0.27 };
-  addLevel(14, "Rust Towers", "Expert", { ...mars, tag: "A zigzag skyline of log towers. Each one stands alone.", neon: "amber", armor: true, shots: 8, threshold: 0.9, tough: 0.9, stars: [5, 6, 8], pull: 0.6, el: 9 }, (b) => {
+  addLevel(14, "Rust Towers", "Expert", { ...mars, tag: "A zigzag skyline of log towers. Each one stands alone.", neon: "amber", armor: true, shots: 9, threshold: 0.9, tough: 0.9, stars: [5, 7, 9], pull: 0.6, el: 9 }, (b) => {
     wall(b, -1.9, 2.8, 1.8); wall(b, 1.9, 2.8, 1.8, { n: "amber" });
     chain(b, [[-2.5, 0.8, { ...log, courses: 7 }], [-1.25, -0.6, { ...log, courses: 12, roof: "core" }], [0, 0.9, { ...log, courses: 6 }], [1.25, -0.8, { ...log, courses: 12, roof: "spire" }], [2.5, 0.6, { ...log, courses: 8, roof: "core" }]], { walls: { courses: 4 }, yaw: 0 });
   });
-  addLevel(15, "Valles Span", "Expert", { ...mars, tag: "A canyon bridge. The shields guard the piers, not the deck.", neon: "amber", armor: true, shots: 7, threshold: 0.9, tough: 0.65, stars: [4, 5, 7], pull: 0.7, el: 10 }, (b) => {
+  addLevel(15, "Valles Span", "Expert", { ...mars, tag: "A canyon bridge. The shields guard the piers, not the deck.", neon: "amber", armor: true, shots: 8, threshold: 0.9, tough: 0.65, stars: [4, 6, 8], pull: 0.7, el: 10 }, (b) => {
     wall(b, -1.5, 2.6, 1.2); wall(b, 1.5, 2.6, 1.2);
     bridge(b, -1.5, 1.5, 0.7, { log: true, courses: 10, gallery: 3, cores: 3, roof: "spire" });
     chain(b, [[-1.5, 0.7, { ...log, skip: true, T: 0.9 }], [-2.5, -0.6, { ...log, courses: 9, roof: "core" }]], { walls: { courses: 5 } });
     chain(b, [[1.5, 0.7, { ...log, skip: true, T: 0.9 }], [2.5, -0.6, { ...log, courses: 9, roof: "core" }]], { walls: { courses: 5 } });
     keep(b, 0, -1.1, { T: 1.0, courses: 7 });
   });
-  addLevel(16, "Olympus Steps", "Expert", { ...mars, tag: "A great stepped mound crowned by a log tower.", neon: "red", armor: true, shots: 10, threshold: 0.72, stars: [6, 8, 10], pull: 0.8, el: 9 }, (b) => {
+  addLevel(16, "Olympus Steps", "Expert", { ...mars, tag: "A great stepped mound crowned by a log tower.", neon: "red", armor: true, shots: 10, threshold: 0.66, stars: [6, 8, 10], pull: 0.8, el: 9 }, (b) => {
     wall(b, 0, 2.75, 1.8, { n: "amber" });
     terraces(b, 0, 0.0, { rings: [{ T: 3.4, courses: 2 }, { T: 2.5, courses: 4 }, { T: 1.6, courses: 7 }, { T: 0.8, courses: 11, w: 0.3 }], crown: true, n: "amber" });
   });
-  addLevel(17, "Red Citadel", "Master", { ...mars, tag: "Two rings of walls. Breach the outer to reach the inner.", neon: "red", armor: true, shots: 11, threshold: 0.92, stars: [7, 9, 11], pull: 0.9, el: 11 }, (b) => {
+  addLevel(17, "Red Citadel", "Master", { ...mars, tag: "Two rings of walls. Breach the outer to reach the inner.", neon: "red", armor: true, shots: 11, threshold: 0.88, stars: [7, 9, 11], pull: 0.9, el: 11 }, (b) => {
     wall(b, -2.1, 2.85, 1.8); wall(b, 0, 2.85, 1.0, { n: "amber" }); wall(b, 2.1, 2.85, 1.8);
     fortress(b, { sides: 6, R: 2.0, towers: { ...log, courses: 6, roof: "core" }, walls: { courses: 4 }, keep: null });
     chain(b, [[-0.65, -0.28, { T: 0.6, courses: 9 }], [0.65, -0.28, { T: 0.6, courses: 9 }], [0.65, 0.95, { T: 0.6, courses: 9 }], [-0.65, 0.95, { T: 0.6, courses: 9 }]], { closed: true, walls: { courses: 7, th: 0.3 }, yaw: 0 });
