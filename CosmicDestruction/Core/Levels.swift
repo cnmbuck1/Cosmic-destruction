@@ -3427,7 +3427,7 @@ enum Levels {
 
     // MARK: Level 17 — Red Citadel
 
-    /// Two rings of walls. Breach the outer to reach the inner. 258 pieces (238 targets), 11 shots, 88% to win.
+    /// Two rings of walls. Breach the outer to reach the inner. 258 pieces (238 targets), 11 shots, 92% to win.
     private static let blocks17: [BlockSpec] = [
         b(.barrier, [-2.1, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .red),
         b(.barrier, [0, 0.304, 2.85], [1.212, 0.6, 0.5], target: false, neon: .amber),
@@ -3696,7 +3696,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 11,
-        victoryThreshold: 0.88,
+        victoryThreshold: 0.92,
         starShotThresholds: [7, 9, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks17,
@@ -3922,7 +3922,7 @@ enum Levels {
 
     // MARK: Level 19 — Dust Devil
 
-    /// Walls spin out from the core like a whirlwind. 245 pieces (230 targets), 11 shots, 93% to win.
+    /// Walls spin out from the core like a whirlwind. 245 pieces (230 targets), 11 shots, 90% to win.
     private static let blocks19: [BlockSpec] = [
         b(.barrier, [-1.3, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .amber),
         b(.barrier, [1.3, 0.304, 2.85], [1.818, 0.6, 0.5], target: false, neon: .amber),
@@ -4178,7 +4178,7 @@ enum Levels {
         difficulty: "Master",
         gravity: -9.5,
         maxShots: 11,
-        victoryThreshold: 0.93,
+        victoryThreshold: 0.9,
         starShotThresholds: [6, 8, 11],
         structureOrigin: [0, 0, -3],
         blocks: blocks19,

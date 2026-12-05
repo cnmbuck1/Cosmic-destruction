@@ -75,6 +75,11 @@ struct BlockSpec: Equatable {
     /// Neon trim color; nil = plain metal (energy cores default to cyan).
     var neon: NeonColor? = nil
 
+    /// Fixed in place: shield walls, and (build 6) the heavy non-target
+    /// foundations under walls and towers. Anchoring the foundations keeps tall,
+    /// heavy brick stacks from sinking and creeping on a lighter dynamic base.
+    var isStatic: Bool { kind.isStatic || (kind == .heavy && !isTarget) }
+
     /// Volume in m³ (wedges are half a box).
     var volume: Float {
         let box = size.x * size.y * size.z

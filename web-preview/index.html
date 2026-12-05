@@ -526,7 +526,7 @@ const LEVELS = (() => {
     wall(b, 0, 2.75, 1.8, { n: "amber" });
     terraces(b, 0, 0.0, { rings: [{ T: 3.4, courses: 2 }, { T: 2.5, courses: 4 }, { T: 1.6, courses: 7 }, { T: 0.8, courses: 11, w: 0.3 }], crown: true, n: "amber" });
   });
-  addLevel(17, "Red Citadel", "Master", { ...mars, tag: "Two rings of walls. Breach the outer to reach the inner.", neon: "red", armor: true, shots: 11, threshold: 0.88, stars: [7, 9, 11], pull: 0.9, el: 11 }, (b) => {
+  addLevel(17, "Red Citadel", "Master", { ...mars, tag: "Two rings of walls. Breach the outer to reach the inner.", neon: "red", armor: true, shots: 11, threshold: 0.92, stars: [7, 9, 11], pull: 0.9, el: 11 }, (b) => {
     wall(b, -2.1, 2.85, 1.8); wall(b, 0, 2.85, 1.0, { n: "amber" }); wall(b, 2.1, 2.85, 1.8);
     fortress(b, { sides: 6, R: 2.0, towers: { ...log, courses: 6, roof: "core" }, walls: { courses: 4 }, keep: null });
     chain(b, [[-0.65, -0.28, { T: 0.6, courses: 9 }], [0.65, -0.28, { T: 0.6, courses: 9 }], [0.65, 0.95, { T: 0.6, courses: 9 }], [-0.65, 0.95, { T: 0.6, courses: 9 }]], { closed: true, walls: { courses: 7, th: 0.3 }, yaw: 0 });
@@ -541,7 +541,7 @@ const LEVELS = (() => {
     chain(b, [[-0.4, 1.4, { skip: true }], [1.0, 0.9, { ...log, skip: true }]], { walls: { courses: 4 }, yaw: 0 });
     keep(b, -1.5, 0.2, { T: 0.9, courses: 6 });
   });
-  addLevel(19, "Dust Devil", "Master", { ...mars, tag: "Walls spin out from the core like a whirlwind.", neon: "amber", armor: true, shots: 11, threshold: 0.93, tough: 0.65, stars: [6, 8, 11], pull: 0.8, el: 10 }, (b) => {
+  addLevel(19, "Dust Devil", "Master", { ...mars, tag: "Walls spin out from the core like a whirlwind.", neon: "amber", armor: true, shots: 11, threshold: 0.9, tough: 0.65, stars: [6, 8, 11], pull: 0.8, el: 10 }, (b) => {
     wall(b, -1.3, 2.85, 1.6, { n: "amber" }); wall(b, 1.3, 2.85, 1.6, { n: "amber" });
     // Six arms: each runs from a tower near the core out to a tower on the rim, swept round.
     for (let k = 0; k < 6; k++) {
@@ -1415,9 +1415,11 @@ function loadLevel(i) {
     const mesh = new THREE.Mesh(blockGeometry(spec), blockMaterial(spec.k, spec.t, spec.n));
     mesh.castShadow = mesh.receiveShadow = true;
     // Barriers (shield walls) are fixed in place: they block shots but never fall or count.
-    const body = spec.k === "barrier" ? new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, shape: blockShape(spec) }) : new CANNON.Body({ mass: blockMass(spec), shape: blockShape(spec) });
+    // Foundations (heavy non-targets, build 6) are anchored like shield walls (BlockSpec.isStatic).
+    const body = spec.k === "barrier" || (spec.k === "heavy" && !spec.t) ? new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, shape: blockShape(spec) }) : new CANNON.Body({ mass: blockMass(spec), shape: blockShape(spec) });
     body.position.set(ox + spec.c[0], oy + spec.c[1], oz + spec.c[2]);
     if (spec.yaw) body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), spec.yaw);
+    body.aabbNeedsUpdate = true; // static bodies never refresh their bounds on their own
     body.linearDamping = body.angularDamping = TUNE.stab;
     body.sleepSpeedLimit = 0.08; body.sleepTimeLimit = 0.6;
     const b = { mesh, body, spec, start: body.position.clone(), up0: body.quaternion.vmult(new CANNON.Vec3(0, 1, 0)), removed: false, displaced: false, gone: false, trail: false };
@@ -1798,6 +1800,7 @@ window.__cd = { preset: (k) => { presetKey = k; renderHUD(); },
   moved: () => blocks.filter((b) => b.displaced).map((b) => b.spec.k + '@' + b.spec.c.map((v) => v.toFixed(2)).join(',') + '->' + [b.body.position.x, b.body.position.y - level.origin[1], b.body.position.z - level.origin[2]].map((v) => v.toFixed(2)).join(',')),
   release: () => { for (const b of blocks) { b.body.linearDamping = TUNE.linDamp; b.body.angularDamping = TUNE.angDamp; b.body.wakeUp(); } stabilized = false; },
   // Largest distance any piece has moved from its start (stability checks).
+  drifts: (n = 5) => blocks.map((b) => [b.gone ? 99 : b.body.position.distanceTo(b.start), b.spec.k + '@' + b.spec.c.map((v) => v.toFixed(2)).join(',') + (b.body.mass ? '' : ' static')]).sort((p, q) => q[0] - p[0]).slice(0, n).map(([d, k]) => d.toFixed(3) + ' ' + k).join(' | '),
   drift: () => blocks.reduce((m, b) => Math.max(m, b.gone ? 99 : b.body.position.distanceTo(b.start)), 0),
   levelInfo: () => ({ name: level.name, shots: level.shots, threshold: level.threshold, targets: targetCount() }),
   run: (secs, untilAiming) => { turbo = true; for (let i = 0; i < secs * 60; i++) { stepSim(1 / 60); if (untilAiming && phase !== "resolving") break; } turbo = false; return phase; },
